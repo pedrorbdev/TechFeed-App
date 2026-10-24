@@ -1,23 +1,18 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BottomTabInset, Spacing } from '@/constants/theme';
-import { mockInterests } from '@/data/mock-interests';
-import { useTheme } from '@/hooks/use-theme';
+import { BottomTabInset, Spacing } from "@/constants/theme";
+import { useTheme } from "@/hooks/use-theme";
+import { useInteresesCatalogo } from "@/hooks/use-intereses-catalogo";
+import { usePreferenciasIntereses } from "@/hooks/use-preferencias-intereses";
 
 export default function InteresesScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const [interests, setInterests] = useState(mockInterests);
+  const { intereses, loading: loadingCatalogo } = useInteresesCatalogo();
+  const { selected, loading: loadingPrefs, toggle, saving } = usePreferenciasIntereses();
 
-  const toggleInterest = (id: string) => {
-    setInterests((prev) =>
-      prev.map((interest) =>
-        interest.id === id ? { ...interest, selected: !interest.selected } : interest
-      )
-    );
-  };
+  const loading = loadingCatalogo || loadingPrefs;
 
   return (
     <ScrollView
@@ -30,30 +25,45 @@ export default function InteresesScreen() {
           paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
         },
       ]}
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
       <Text style={[styles.title, { color: theme.text }]}>Intereses</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
         Elige los temas que quieres ver en tu feed.
+        {saving ? " Guardando..." : ""}
       </Text>
       <View style={styles.chips}>
-        {interests.map((interest) => (
-          <Pressable
-            key={interest.id}
-            onPress={() => toggleInterest(interest.id)}
-            style={[
-              styles.chip,
-              { backgroundColor: theme.backgroundElement, borderColor: theme.backgroundSelected },
-              interest.selected && { backgroundColor: theme.backgroundSelected },
-            ]}>
-            <Text
+        {loading && intereses.length === 0 ? (
+          <Text style={{ color: theme.textSecondary }}>Cargando intereses...</Text>
+        ) : null}
+        {intereses.map((interest) => {
+          const isSelected = selected.includes(interest.id);
+          return (
+            <Pressable
+              key={interest.id}
+              onPress={() => toggle(interest.id)}
+              disabled={saving}
               style={[
-                styles.chipText,
-                { color: interest.selected ? theme.text : theme.textSecondary },
-              ]}>
-              {interest.label}
-            </Text>
-          </Pressable>
-        ))}
+                styles.chip,
+                {
+                  backgroundColor: theme.backgroundElement,
+                  borderColor: theme.backgroundSelected,
+                },
+                isSelected && { backgroundColor: theme.backgroundSelected },
+                saving && { opacity: 0.6 },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  { color: isSelected ? theme.text : theme.textSecondary },
+                ]}
+              >
+                {interest.label}
+              </Text>
+            </Pressable>
+          );
+        })}
       </View>
     </ScrollView>
   );
@@ -70,14 +80,14 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   subtitle: {
     fontSize: 14,
   },
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: Spacing.two,
   },
   chip: {
@@ -88,6 +98,6 @@ const styles = StyleSheet.create({
   },
   chipText: {
     fontSize: 14,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 });

@@ -4,15 +4,18 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { getFeaturedNews } from "@/data/mock-news";
 import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
 
 export default function TopScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const featured = getFeaturedNews();
   const { noticias, loading } = useNoticias();
+
+  const featured = noticias.filter(
+    (item: any) => item.isFeatured || item.destacado || item.featured,
+  );
+  const itemsToShow = featured.length > 0 ? featured : noticias.slice(0, 3);
 
   return (
     <ScrollView
@@ -29,38 +32,67 @@ export default function TopScreen() {
     >
       <Text style={[styles.title, { color: theme.text }]}>Inicio</Text>
       {/*<Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Noticias desde Supabase: {noticias.length} {loading ? "(cargando...)" : ""}
+        Noticias desde Supabase: {noticias.length}{" "}
+        {loading ? "(cargando...)" : ""}
       </Text>*/}
-      {featured.map((item) => (
-        <Pressable
-          key={item.id}
-          onPress={() => router.push(`/noticia/${item.id}` as any)}
-          style={[styles.card, { backgroundColor: theme.backgroundElement }]}
-        >
-          <Image
-            source={{ uri: item.url }}
-            style={styles.image}
-            contentFit="cover"
-          />
-          <View style={styles.cardContent}>
-            <Text style={[styles.category, { color: theme.textSecondary }]}>
-              {item.category}
-            </Text>
-            <Text style={[styles.cardTitle, { color: theme.text }]}>
-              {item.title}
-            </Text>
-            <Text style={[styles.summary, { color: theme.textSecondary }]}>
-              {item.summary}
-            </Text>
-            <Text style={[styles.meta, { color: theme.textSecondary }]}>
-              {item.source} • {new Date(item.publishedAt).toLocaleDateString()}
-            </Text>
-          </View>
-        </Pressable>
-      ))}
-      {featured.length === 0 && (
+      {itemsToShow.map((item: any) => {
+        const title =
+          item.title || item.titulo || item.name || item.nombre || "Sin título";
+        const summary =
+          item.summary ||
+          item.resumen ||
+          item.description ||
+          item.descripcion ||
+          "";
+        const source =
+          item.source || item.fuente || item.origin || item.site || "";
+        const category = item.category || item.categoria || item.tag || "";
+        const imageUrl =
+          item.url || item.image_url || item.image || item.imagen || item.img;
+        const publishedAt =
+          item.published_at || item.publishedAt || item.created_at;
+        const itemId = item.id || item.uuid || item._id;
+
+        return (
+          <Pressable
+            key={itemId?.toString?.() || title}
+            onPress={() => itemId && router.push(`/noticia/${itemId}` as any)}
+            style={[styles.card, { backgroundColor: theme.backgroundElement }]}
+          >
+            {imageUrl ? (
+              <Image
+                source={{ uri: imageUrl }}
+                style={styles.image}
+                contentFit="cover"
+              />
+            ) : null}
+            <View style={styles.cardContent}>
+              {category ? (
+                <Text style={[styles.category, { color: theme.textSecondary }]}>
+                  {category}
+                </Text>
+              ) : null}
+              <Text style={[styles.cardTitle, { color: theme.text }]}>
+                {title}
+              </Text>
+              {/*{summary ? (
+                <Text style={[styles.summary, { color: theme.textSecondary }]}>
+                  {summary}
+                </Text>
+              ) : null}*/}
+              <Text style={[styles.meta, { color: theme.textSecondary }]}>
+                {source}
+                {publishedAt
+                  ? ` • ${new Date(publishedAt).toLocaleDateString()}`
+                  : ""}
+              </Text>
+            </View>
+          </Pressable>
+        );
+      })}
+      {itemsToShow.length === 0 && (
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
-          No hay destacados
+          No hay noticias
         </Text>
       )}
     </ScrollView>

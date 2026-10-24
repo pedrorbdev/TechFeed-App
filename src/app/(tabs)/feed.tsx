@@ -1,11 +1,11 @@
 import { router } from "expo-router";
+import { useEffect, useMemo } from "react";
 import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useEffect, useMemo } from "react";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import { useNoticias } from "@/hooks/use-noticias";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function FeedScreen() {
   const theme = useTheme();
@@ -24,9 +24,12 @@ export default function FeedScreen() {
         console.log("Noticia inválida:", noticia);
         continue;
       }
-      const date = noticia.published_at || noticia.publishedAt
-        ? new Date(noticia.published_at || noticia.publishedAt).toLocaleDateString()
-        : "Sin fecha";
+      const date =
+        noticia.published_at || noticia.publishedAt
+          ? new Date(
+              noticia.published_at || noticia.publishedAt,
+            ).toLocaleDateString()
+          : "Sin fecha";
 
       if (!groups[date]) groups[date] = [];
       groups[date].push(noticia);
@@ -79,7 +82,10 @@ export default function FeedScreen() {
           console.log("ITEM NO OBJETO EN FEED:", item);
           return (
             <Pressable
-              style={[styles.item, { backgroundColor: theme.backgroundElement }]}
+              style={[
+                styles.item,
+                { backgroundColor: theme.backgroundElement },
+              ]}
             >
               <Text style={[styles.itemTitle, { color: theme.text }]}>
                 {String(item)}
@@ -98,11 +104,8 @@ export default function FeedScreen() {
           item.titular ||
           (item.id ? `Noticia ${item.id}` : `Sin título ${index + 1}`);
 
-        if (title === "." || title === "•") {
-          console.log("ITEM CON PUNTO ENCONTRADO:", JSON.stringify(item, null, 2));
-        }
-
-        const source = item.source || item.fuente || item.origin || item.site || null;
+        const source =
+          item.source || item.fuente || item.origin || item.site || null;
         const category =
           item.category || item.categoria || item.tag || item.tags || null;
         const summary =
@@ -116,8 +119,11 @@ export default function FeedScreen() {
           item.texto ||
           "";
 
-        const metaParts = [source, category].filter((v) => v && String(v).trim() !== "");
-        const meta = metaParts.length > 0 ? metaParts.map(String).join(" • ") : null;
+        const metaParts = [source, category].filter(
+          (v) => v && String(v).trim() !== "",
+        );
+        const meta =
+          metaParts.length > 0 ? metaParts.map(String).join(" • ") : null;
 
         const newsId = item.id || item.uuid || item._id;
 
@@ -134,11 +140,11 @@ export default function FeedScreen() {
                 {meta}
               </Text>
             ) : null}
-            {summary ? (
+            {/*{summary ? (
               <Text style={[styles.itemSummary, { color: theme.textSecondary }]}>
                 {String(summary)}
               </Text>
-            ) : null}
+            ) : null}*/}
           </Pressable>
         );
       }}
