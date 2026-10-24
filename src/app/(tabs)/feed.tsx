@@ -1,19 +1,46 @@
 import { router } from "expo-router";
 import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useEffect, useMemo } from "react";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { getFeedGroups } from "@/data/mock-news";
 import { useTheme } from "@/hooks/use-theme";
+import { useNoticias } from "@/hooks/use-noticias";
 
 export default function FeedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { noticias, loading } = useNoticias();
 
-  const sections = getFeedGroups().map((group) => ({
-    title: group.date,
-    data: group.items,
-  }));
+  useEffect(() => {
+    console.log("NOTICIAS EN FEED:", JSON.stringify(noticias, null, 2));
+  }, [noticias]);
+
+  const sections = useMemo(() => {
+    const groups: Record<string, any[]> = {};
+
+    for (const noticia of noticias) {
+      if (!noticia || typeof noticia !== "object") {
+        console.log("Noticia inválida:", noticia);
+        continue;
+      }
+      const date = noticia.published_at || noticia.publishedAt
+        ? new Date(noticia.published_at || noticia.publishedAt).toLocaleDateString()
+        : "Sin fecha";
+
+      if (!groups[date]) groups[date] = [];
+      groups[date].push(noticia);
+    }
+
+    const sortedEntries = Object.entries(groups).sort(([dateA], [dateB]) => {
+      const timeA = new Date(dateA).getTime();
+      const timeB = new Date(dateB).getTime();
+      if (isNaN(timeA) || isNaN(timeB)) return dateB.localeCompare(dateA);
+      return timeB - timeA;
+    });
+
+    return sortedEntries.map(([title, data]) => ({ title, data }));
+  }, [noticias]);
 
   return (
     <SectionList
@@ -27,15 +54,19 @@ export default function FeedScreen() {
         },
       ]}
       sections={sections}
-      keyExtractor={(item) => item.id}
+      keyExtractor={(item, index) =>
+        item?.id?.toString?.() || item?.uuid?.toString?.() || index.toString()
+      }
       stickySectionHeadersEnabled={false}
       showsVerticalScrollIndicator={false}
       ListHeaderComponent={
-        <Text style={[styles.title, { color: theme.text }]}>Noticias</Text>
+        <Text style={[styles.title, { color: theme.text }]}>
+          Noticias {loading ? "(cargando...)" : ""}
+        </Text>
       }
       ListEmptyComponent={
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
-          Sin noticias recientes
+          {loading ? "Cargando noticias..." : "Sin noticias recientes"}
         </Text>
       }
       renderSectionHeader={({ section }) => (
@@ -43,22 +74,74 @@ export default function FeedScreen() {
           {section.title}
         </Text>
       )}
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() => router.push(`/noticia/${item.id}` as any)}
-          style={[styles.item, { backgroundColor: theme.backgroundElement }]}
-        >
-          <Text style={[styles.itemTitle, { color: theme.text }]}>
-            {item.title}
-          </Text>
-          <Text style={[styles.itemMeta, { color: theme.textSecondary }]}>
-            {item.source} • {item.category}
-          </Text>
-          <Text style={[styles.itemSummary, { color: theme.textSecondary }]}>
-            {item.summary}
-          </Text>
-        </Pressable>
-      )}
+      renderItem={({ item, index }) => {
+        if (!item || typeof item !== "object") {
+          console.log("ITEM NO OBJETO EN FEED:", item);
+          return (
+            <Pressable
+              style={[styles.item, { backgroundColor: theme.backgroundElement }]}
+            >
+              <Text style={[styles.itemTitle, { color: theme.text }]}>
+                {String(item)}
+              </Text>
+            </Pressable>
+          );
+        }
+
+        const title =
+          item.title ||
+          item.titulo ||
+          item.name ||
+          item.nombre ||
+          item.headline ||
+          item.headline_es ||
+          item.titular ||
+          (item.id ? `Noticia ${item.id}` : `Sin título ${index + 1}`);
+
+        if (title === "." || title === "•") {
+          console.log("ITEM CON PUNTO ENCONTRADO:", JSON.stringify(item, null, 2));
+        }
+
+        const source = item.source || item.fuente || item.origin || item.site || null;
+        const category =
+          item.category || item.categoria || item.tag || item.tags || null;
+        const summary =
+          item.summary ||
+          item.resumen ||
+          item.description ||
+          item.descripcion ||
+          item.content ||
+          item.contenido ||
+          item.body ||
+          item.texto ||
+          "";
+
+        const metaParts = [source, category].filter((v) => v && String(v).trim() !== "");
+        const meta = metaParts.length > 0 ? metaParts.map(String).join(" • ") : null;
+
+        const newsId = item.id || item.uuid || item._id;
+
+        return (
+          <Pressable
+            onPress={() => newsId && router.push(`/noticia/${newsId}` as any)}
+            style={[styles.item, { backgroundColor: theme.backgroundElement }]}
+          >
+            <Text style={[styles.itemTitle, { color: theme.text }]}>
+              {String(title)}
+            </Text>
+            {meta ? (
+              <Text style={[styles.itemMeta, { color: theme.textSecondary }]}>
+                {meta}
+              </Text>
+            ) : null}
+            {summary ? (
+              <Text style={[styles.itemSummary, { color: theme.textSecondary }]}>
+                {String(summary)}
+              </Text>
+            ) : null}
+          </Pressable>
+        );
+      }}
     />
   );
 }

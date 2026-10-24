@@ -5,12 +5,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { getFeaturedNews } from "@/data/mock-news";
+import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
 
 export default function TopScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const featured = getFeaturedNews();
+  const { noticias, loading } = useNoticias();
 
   return (
     <ScrollView
@@ -26,6 +28,9 @@ export default function TopScreen() {
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.title, { color: theme.text }]}>Inicio</Text>
+      {/*<Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+        Noticias desde Supabase: {noticias.length} {loading ? "(cargando...)" : ""}
+      </Text>*/}
       {featured.map((item) => (
         <Pressable
           key={item.id}
@@ -74,6 +79,9 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: "bold",
+  },
+  subtitle: {
+    fontSize: 14,
   },
   card: {
     borderRadius: Spacing.three,

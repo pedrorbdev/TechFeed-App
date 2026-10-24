@@ -5,16 +5,40 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { getNewsById, getRelatedNews } from "@/data/mock-news";
 import { useTheme } from "@/hooks/use-theme";
+import { useNoticia } from "@/hooks/use-noticia";
+import { useNoticiasRelacionadas } from "@/hooks/use-noticias-relacionadas";
 
 export default function NewsDetailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const item = getNewsById(id as string);
-  const related = item ? getRelatedNews(item.id, item.category, 3) : [];
+  const { noticia: item, loading } = useNoticia(id);
+
+  const category = item?.category || item?.categoria;
+  const newsId = item?.id || item?.uuid || item?._id;
+  const { relacionadas } = useNoticiasRelacionadas(newsId?.toString(), category, 3);
+
+  if (loading) {
+    return (
+      <View
+        style={[
+          styles.container,
+          styles.emptyContainer,
+          {
+            backgroundColor: theme.background,
+            paddingTop: insets.top + Spacing.three,
+            paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
+          },
+        ]}
+      >
+        <Text style={[styles.emptyTitle, { color: theme.text }]}>
+          Cargando...
+        </Text>
+      </View>
+    );
+  }
 
   if (!item) {
     return (
@@ -47,18 +71,43 @@ export default function NewsDetailScreen() {
     );
   }
 
-  const publishedDate = new Date(item.publishedAt);
+  const title = item.title || item.titulo || item.name || item.nombre || "Sin título";
+  const summary =
+    item.summary ||
+    item.resumen ||
+    item.description ||
+    item.descripcion ||
+    item.content ||
+    item.contenido ||
+    item.body ||
+    item.texto ||
+    "";
+  const source = item.source || item.fuente || item.origin || item.site || "Fuente desconocida";
+  const categoryFinal = item.category || item.categoria || item.tag || "General";
+  const imageUrl = item.url || item.image_url || item.image || item.imagen || item.img;
+  const publishedAt = item.published_at || item.publishedAt || item.created_at || item.date;
+  const originalUrl = item.url || item.original_url || item.link || item.link_url || item.source_url;
+
+  const publishedDate = publishedAt ? new Date(publishedAt) : new Date();
   const fullDate = publishedDate.toLocaleString();
-  const wordCount = (item.summary + " Esta noticia forma parte del feed de TechFeed. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación.").split(/\s+/).length;
+  const wordCount =
+    (summary +
+      " Esta noticia forma parte del feed de TechFeed. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación.")
+      .split(/\s+/)
+      .filter(Boolean).length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
   const handleOpenOriginal = async () => {
     try {
-      await WebBrowser.openBrowserAsync(item.url);
+      if (originalUrl) {
+        await WebBrowser.openBrowserAsync(originalUrl);
+      }
     } catch (error) {
       // Fallback could be implemented here if needed
     }
   };
+
+  const related = relacionadas;
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -80,21 +129,19 @@ export default function NewsDetailScreen() {
           </Text>
         </Pressable>
 
-        <Image
-          source={{ uri: item.url }}
-          style={styles.image}
-          contentFit="cover"
-        />
+        {imageUrl ? (
+          <Image source={{ uri: imageUrl }} style={styles.image} contentFit="cover" />
+        ) : null}
 
         <View style={styles.header}>
           <Text style={[styles.category, { color: theme.textSecondary }]}>
-            {item.category}
+            {categoryFinal}
           </Text>
           <Text style={[styles.title, { color: theme.text }]}>
-            {item.title}
+            {title}
           </Text>
           <Text style={[styles.meta, { color: theme.textSecondary }]}>
-            {item.source} • {publishedDate.toLocaleDateString()}
+            {source} • {publishedDate.toLocaleDateString()}
           </Text>
         </View>
 
@@ -107,7 +154,7 @@ export default function NewsDetailScreen() {
               Fuente
             </Text>
             <Text style={[styles.infoValue, { color: theme.text }]}>
-              {item.source}
+              {source}
             </Text>
           </View>
           <View style={styles.infoRow}>
@@ -115,7 +162,7 @@ export default function NewsDetailScreen() {
               Categoría
             </Text>
             <Text style={[styles.infoValue, { color: theme.text }]}>
-              {item.category}
+              {categoryFinal}
             </Text>
           </View>
           <View style={styles.infoRow}>
@@ -137,16 +184,18 @@ export default function NewsDetailScreen() {
         </View>
 
         <View style={styles.body}>
-          <Text style={[styles.summary, { color: theme.text }]}>
-            {item.summary}
-          </Text>
+          {summary ? (
+            <Text style={[styles.summary, { color: theme.text }]}>
+              {summary}
+            </Text>
+          ) : null}
           <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
             Esta noticia forma parte del feed de TechFeed. Para conocer todos los
             detalles, actualizaciones y el contenido completo, puedes consultar la
             fuente original utilizando el botón a continuación.
           </Text>
           <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-            Mantente al día con las últimas novedades en {item.category.toLowerCase()}{" "}
+            Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
             y descubre más contenido relacionado con este tema directamente desde
             TechFeed.
           </Text>
@@ -167,34 +216,61 @@ export default function NewsDetailScreen() {
         {related.length > 0 && (
           <View style={styles.relatedSection}>
             <Text style={[styles.relatedTitle, { color: theme.text }]}>
-              Más sobre {item.category}
+              Más sobre {categoryFinal}
             </Text>
-            {related.map((relatedItem) => (
-              <Pressable
-                key={relatedItem.id}
-                onPress={() => router.push(`/noticia/${relatedItem.id}` as any)}
-                style={[styles.relatedCard, { backgroundColor: theme.backgroundElement }]}
-              >
-                <Image
-                  source={{ uri: relatedItem.url }}
-                  style={styles.relatedImage}
-                  contentFit="cover"
-                />
-                <View style={styles.relatedContent}>
-                  <Text
-                    style={[styles.relatedCardTitle, { color: theme.text }]}
-                    numberOfLines={2}
-                  >
-                    {relatedItem.title}
-                  </Text>
-                  <Text
-                    style={[styles.relatedCardMeta, { color: theme.textSecondary }]}
-                  >
-                    {relatedItem.source} • {new Date(relatedItem.publishedAt).toLocaleDateString()}
-                  </Text>
-                </View>
-              </Pressable>
-            ))}
+            {related.map((relatedItem) => {
+              const relTitle =
+                relatedItem.title ||
+                relatedItem.titulo ||
+                relatedItem.name ||
+                relatedItem.nombre ||
+                "Sin título";
+              const relSource =
+                relatedItem.source ||
+                relatedItem.fuente ||
+                relatedItem.origin ||
+                "Fuente desconocida";
+              const relImage =
+                relatedItem.url ||
+                relatedItem.image_url ||
+                relatedItem.image ||
+                relatedItem.imagen;
+              const relDate =
+                relatedItem.published_at ||
+                relatedItem.publishedAt ||
+                relatedItem.created_at;
+              const relId = relatedItem.id || relatedItem.uuid || relatedItem._id;
+
+              return (
+                <Pressable
+                  key={relId || relTitle}
+                  onPress={() => relId && router.push(`/noticia/${relId}` as any)}
+                  style={[styles.relatedCard, { backgroundColor: theme.backgroundElement }]}
+                >
+                  {relImage ? (
+                    <Image
+                      source={{ uri: relImage }}
+                      style={styles.relatedImage}
+                      contentFit="cover"
+                    />
+                  ) : null}
+                  <View style={styles.relatedContent}>
+                    <Text
+                      style={[styles.relatedCardTitle, { color: theme.text }]}
+                      numberOfLines={2}
+                    >
+                      {relTitle}
+                    </Text>
+                    <Text
+                      style={[styles.relatedCardMeta, { color: theme.textSecondary }]}
+                    >
+                      {relSource}
+                      {relDate ? ` • ${new Date(relDate).toLocaleDateString()}` : ""}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
         )}
       </ScrollView>
