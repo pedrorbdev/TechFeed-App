@@ -1,41 +1,35 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# AGENTS.md
 
-## Expo has changed — do not trust your training data
-
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
-
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+## Stack
+- Expo SDK ~58, React Native 0.88, React 19.3.0, TypeScript ~6.0.3
+- Expo Router (file-based, routes in `src/app/`, `_layout.tsx` defines navigators). Keep non-route code outside `src/app/`
+- Main: `expo-router/entry`
 
 ## Commands
+- `npx expo start` – dev server
+- `npx expo lint` – lint
+- `npx tsc --noEmit` – typecheck
+- `npx expo-doctor` – deps/config check
+- `npx expo install <pkg>` / `npx expo install --fix` – SDK-compatible installs (use instead of npm/yarn/pnpm/bun add)
+- `npm run reset-project` – runs `node ./scripts/reset-project.js` (moves/deletes `src/` and `scripts/` to `example/` per prompt; see script)
+- Use `bunx` if `bun.lock` exists
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+**Required before marking done:** `npx expo lint` and `npx tsc --noEmit`.
 
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
-```
+## Routing/structure
+- Routes: `src/app/` (each file = screen). Root layout `src/app/_layout.tsx` wraps with `ThemeProvider`, shows `AnimatedSplashOverlay`, renders `AppTabs`.
+- Path aliases: `@/* -> ./src/*`, `@/assets/* -> ./assets/*` (tsconfig)
+- `app.json`: `scheme: techfeedapp`, web `output: server`, `experiments.typedRoutes: true`, `reactCompiler: true`, Expo Router + Splash Screen plugins
 
-Run lint and typecheck before declaring any task done.
+## Native/infra
+- No `ios/`/`android/` in repo (generated). Configure via `app.json` + config plugins. Don't edit generated native dirs.
+- After adding native libs: need dev build (`npx expo run:ios|android` or `eas build --profile development`). Expo Go only has bundled modules.
+- Assets in `assets/images/`, iOS icon in `./assets/expo.icon`
+- EAS: use `bunx eas-cli <cmd>` or `npx eas-cli@latest <cmd>`
 
-## Navigation & Routing
-
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
-
-## Building with EAS
-
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
-
-## Rules
-
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+## Gotchas
+- README describes a full split (scraper + mobile in `mobile/`, `scraper/`) but current repo is the **Expo app only** at root (`src/`, `app.json`, no `mobile/`/`scraper/` dirs here).
+- `npm run reset-project` is destructive to `src/` and `scripts/` unless you answer to move to `example/`. The script exists in repo.
+- Web output is `server` (SSR) in `app.json` — be aware when using browser-only APIs.
+- React Compiler + typed routes enabled (experiments).
+- `SplashScreen.preventAutoHideAsync()` called in root layout; `AnimatedSplashOverlay` controls hiding.

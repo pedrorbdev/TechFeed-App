@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# TechFeed App (React Native + Supabase + Scrapy)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Una aplicación móvil automatizada que recopila, resume y clasifica noticias diarias sobre Programación, Inteligencia Artificial, Ciberseguridad y Hardware utilizando técnicas avanzadas de Web Scraping y un backend Serverless.
 
-## Get started
+## Arquitectura del Proyecto
 
-1. Install dependencies
+El proyecto está dividido en dos ecosistemas principales que operan de forma desacoplada:
 
-   ```bash
-   npm install
-   ```
+1.  **El Motor de Recolección (Scraper):** Desarrollado en Python con Scrapy y Playwright, orquestado automáticamente mediante GitHub Actions. Extrae la información, genera resúmenes y la almacena en la base de datos.
+2.  **El Cliente Móvil (App):** Desarrollada con React Native y Expo, que consume los datos directamente desde Supabase, ofreciendo una experiencia fluida y notificaciones push.
 
-2. Start the app
+## Características Principales
 
-   ```bash
-   npx expo start
-   ```
+- **Scraping Híbrido:** Uso de Scrapy para sitios web estáticos y Playwright para plataformas SPA y redes sociales (ej. posts de CEOs en LinkedIn/X).
+- **Historial Efímero de 7 Días:** Optimización de base de datos con limpieza automática de registros antiguos para mantener el contenido siempre fresco.
+- **Sistema de Ranking:** Las noticias se ordenan según su relevancia y popularidad en la fuente original.
+- **Notificaciones Push Inteligentes:** Integración con Expo Notifications para alertar sobre la noticia principal del día, con soporte para entrega asíncrona (cuando el dispositivo recupere la conexión).
+- **Feed Curado por Categorías:** Filtros personalizables instantáneos (IA, Ciberseguridad, Hardware, etc.) desde la pantalla de configuración.
+- **Resúmenes Rápidos:** Previsualización del contexto de la noticia antes de abrir el enlace original.
 
-In the output, you'll find options to open the app in a
+## Tecnologías Utilizadas
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+**Frontend (Móvil)**
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+- React Native (Expo)
+- React Navigation (Stack & Bottom Tabs)
+- Supabase JS SDK
 
-## Get a fresh project
+**Backend & Datos**
 
-When you're ready, run:
+- Supabase (PostgreSQL + API REST generada automáticamente)
+- pg_cron (Para la limpieza automática de la base de datos)
 
-```bash
-npm run reset-project
+**Scraping & Automatización**
+
+- Python 3.11+
+- Scrapy
+- scrapy-playwright
+- GitHub Actions (CI/CD)
+
+## Estructura del Repositorio
+
+```text
+├── .github/
+│   └── workflows/
+│       └── scraper.yml         # Configuración del Cron Job
+├── mobile/                     # Código fuente de React Native (Expo)
+│   ├── src/
+│   │   ├── screens/            # Inicio, Noticias, Settings, DetalleNoticia
+│   │   ├── navigation/         # Configuración de React Navigation
+│   │   └── services/           # Conexión con Supabase y Notificaciones
+│   └── package.json
+├── scraper/                    # Motor de recolección en Python
+│   ├── spiders/                # Spiders de Scrapy
+│   ├── pipelines.py            # Inserción de datos a Supabase
+│   └── requirements.txt
+└── README.md
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
