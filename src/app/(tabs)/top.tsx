@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -17,6 +18,7 @@ export default function TopScreen() {
       contentContainerStyle={[
         styles.content,
         {
+          backgroundColor: theme.background,
           paddingTop: insets.top + Spacing.three,
           paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
         },
@@ -25,8 +27,9 @@ export default function TopScreen() {
     >
       <Text style={[styles.title, { color: theme.text }]}>Inicio</Text>
       {featured.map((item) => (
-        <View
+        <Pressable
           key={item.id}
+          onPress={() => router.push(`/noticia/${item.id}` as any)}
           style={[styles.card, { backgroundColor: theme.backgroundElement }]}
         >
           <Image
@@ -48,7 +51,7 @@ export default function TopScreen() {
               {item.source} • {new Date(item.publishedAt).toLocaleDateString()}
             </Text>
           </View>
-        </View>
+        </Pressable>
       ))}
       {featured.length === 0 && (
         <Text style={[styles.empty, { color: theme.textSecondary }]}>

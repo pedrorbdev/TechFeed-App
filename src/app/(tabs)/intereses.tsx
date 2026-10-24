@@ -25,6 +25,7 @@ export default function InteresesScreen() {
       contentContainerStyle={[
         styles.content,
         {
+          backgroundColor: theme.background,
           paddingTop: insets.top + Spacing.three,
           paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
         },

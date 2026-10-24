@@ -129,3 +129,17 @@ export function getFeedGroups(): FeedGroup[] {
     items: groups[date].sort((a, b) => (a.publishedAt < b.publishedAt ? 1 : -1)),
   }));
 }
+
+export function getNewsById(id: string): NewsItem | undefined {
+  return mockNews.find((n) => n.id === id);
+}
+
+export function getRelatedNews(
+  currentId: string,
+  category: string,
+  limit: number = 3
+): NewsItem[] {
+  return mockNews
+    .filter((n) => n.id !== currentId && n.category === category)
+    .slice(0, limit);
+}

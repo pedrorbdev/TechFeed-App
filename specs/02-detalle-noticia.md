@@ -1,6 +1,6 @@
 # SPEC 02 — Detalle de noticia
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** SPEC 01
 > **Date:** 2026-10-23
 > **Objective:** Crear una pantalla de detalle de noticia con ruta dinámica, navegación desde Top y Feed, más información en detalle y un botón para abrir la noticia original en in-app browser.

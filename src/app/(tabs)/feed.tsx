@@ -1,4 +1,5 @@
-import { SectionList, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
@@ -20,6 +21,7 @@ export default function FeedScreen() {
       contentContainerStyle={[
         styles.content,
         {
+          backgroundColor: theme.background,
           paddingTop: insets.top + Spacing.three,
           paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
         },
@@ -42,7 +44,8 @@ export default function FeedScreen() {
         </Text>
       )}
       renderItem={({ item }) => (
-        <View
+        <Pressable
+          onPress={() => router.push(`/noticia/${item.id}` as any)}
           style={[styles.item, { backgroundColor: theme.backgroundElement }]}
         >
           <Text style={[styles.itemTitle, { color: theme.text }]}>
@@ -54,7 +57,7 @@ export default function FeedScreen() {
           <Text style={[styles.itemSummary, { color: theme.textSecondary }]}>
             {item.summary}
           </Text>
-        </View>
+        </Pressable>
       )}
     />
   );
