@@ -5,9 +5,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import { useNoticia } from "@/hooks/use-noticia";
 import { useNoticiasRelacionadas } from "@/hooks/use-noticias-relacionadas";
+import { useTheme } from "@/hooks/use-theme";
 import { getNewsImageUri } from "@/utils/news-image";
 
 export default function NewsDetailScreen() {
@@ -19,7 +19,11 @@ export default function NewsDetailScreen() {
 
   const category = item?.category || item?.categoria;
   const newsId = item?.id || item?.uuid || item?._id;
-  const { relacionadas } = useNoticiasRelacionadas(newsId?.toString(), category, 3);
+  const { relacionadas } = useNoticiasRelacionadas(
+    newsId?.toString(),
+    category,
+    3,
+  );
 
   if (loading) {
     return (
@@ -61,7 +65,10 @@ export default function NewsDetailScreen() {
           No se encontró la noticia con el ID solicitado.
         </Text>
         <Pressable
-          style={[styles.backButton, { backgroundColor: theme.backgroundElement }]}
+          style={[
+            styles.backButton,
+            { backgroundColor: theme.backgroundElement },
+          ]}
           onPress={() => router.back()}
         >
           <Text style={[styles.backButtonText, { color: theme.text }]}>
@@ -72,7 +79,8 @@ export default function NewsDetailScreen() {
     );
   }
 
-  const title = item.title || item.titulo || item.name || item.nombre || "Sin título";
+  const title =
+    item.title || item.titulo || item.name || item.nombre || "Sin título";
   const summary =
     item.summary ||
     item.resumen ||
@@ -83,18 +91,31 @@ export default function NewsDetailScreen() {
     item.body ||
     item.texto ||
     "";
-  const source = item.source || item.fuente || item.origin || item.site || "Fuente desconocida";
-  const categoryFinal = item.category || item.categoria || item.tag || "General";
-  const publishedAt = item.published_at || item.publishedAt || item.created_at || item.date;
-  const originalUrl = item.url || item.original_url || item.link || item.link_url || item.source_url;
+  const source =
+    item.source ||
+    item.fuente ||
+    item.origin ||
+    item.site ||
+    "Fuente desconocida";
+  const categoryFinal =
+    item.category || item.categoria || item.tag || "General";
+  const publishedAt =
+    item.published_at || item.publishedAt || item.created_at || item.date;
+  const originalUrl =
+    item.url ||
+    item.original_url ||
+    item.link ||
+    item.link_url ||
+    item.source_url;
 
   const publishedDate = publishedAt ? new Date(publishedAt) : new Date();
   const fullDate = publishedDate.toLocaleString();
-  const wordCount =
-    (summary +
-      " Esta noticia forma parte del feed de TechFeed. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación.")
-      .split(/\s+/)
-      .filter(Boolean).length;
+  const wordCount = (
+    summary +
+    " Esta noticia forma parte del feed de TechFeed. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación."
+  )
+    .split(/\s+/)
+    .filter(Boolean).length;
   const readingTime = Math.max(1, Math.ceil(wordCount / 200));
 
   const handleOpenOriginal = async () => {
@@ -135,15 +156,18 @@ export default function NewsDetailScreen() {
           <Text style={[styles.category, { color: theme.textSecondary }]}>
             {categoryFinal}
           </Text>
-          <Text style={[styles.title, { color: theme.text }]}>
-            {title}
-          </Text>
+          <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
           <Text style={[styles.meta, { color: theme.textSecondary }]}>
             {source} • {publishedDate.toLocaleDateString()}
           </Text>
         </View>
 
-        <View style={[styles.infoCard, { backgroundColor: theme.backgroundElement }]}>
+        <View
+          style={[
+            styles.infoCard,
+            { backgroundColor: theme.backgroundElement },
+          ]}
+        >
           <Text style={[styles.infoCardTitle, { color: theme.text }]}>
             Información
           </Text>
@@ -183,11 +207,11 @@ export default function NewsDetailScreen() {
 
         <View style={styles.body}>
           {summary ? (
-            <Text style={[styles.summary, { color: theme.text }]}>
+            <Text style={[styles.summary, { color: theme.textSecondary }]}>
               {summary}
             </Text>
           ) : null}
-          <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
+          {/*<Text style={[styles.additionalText, { color: theme.textSecondary }]}>
             Esta noticia forma parte del feed de TechFeed. Para conocer todos los
             detalles, actualizaciones y el contenido completo, puedes consultar la
             fuente original utilizando el botón a continuación.
@@ -196,7 +220,7 @@ export default function NewsDetailScreen() {
             Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
             y descubre más contenido relacionado con este tema directamente desde
             TechFeed.
-          </Text>
+          </Text>*/}
         </View>
 
         <Pressable
@@ -207,9 +231,6 @@ export default function NewsDetailScreen() {
             Ver noticia original
           </Text>
         </Pressable>
-        <Text style={[styles.buttonHint, { color: theme.textSecondary }]}>
-          Se abrirá en el navegador interno
-        </Text>
 
         {related.length > 0 && (
           <View style={styles.relatedSection}>
@@ -232,15 +253,24 @@ export default function NewsDetailScreen() {
                 relatedItem.published_at ||
                 relatedItem.publishedAt ||
                 relatedItem.created_at;
-              const relId = relatedItem.id || relatedItem.uuid || relatedItem._id;
+              const relId =
+                relatedItem.id || relatedItem.uuid || relatedItem._id;
 
               return (
                 <Pressable
                   key={relId || relTitle}
-                  onPress={() => relId && router.push(`/noticia/${relId}` as any)}
-                  style={[styles.relatedCard, { backgroundColor: theme.backgroundElement }]}
+                  onPress={() =>
+                    relId && router.push(`/noticia/${relId}` as any)
+                  }
+                  style={[
+                    styles.relatedCard,
+                    { backgroundColor: theme.backgroundElement },
+                  ]}
                 >
-                  <NewsImage uri={getNewsImageUri(relatedItem)} variant="related" />
+                  <NewsImage
+                    uri={getNewsImageUri(relatedItem)}
+                    variant="related"
+                  />
                   <View style={styles.relatedContent}>
                     <Text
                       style={[styles.relatedCardTitle, { color: theme.text }]}
@@ -249,10 +279,15 @@ export default function NewsDetailScreen() {
                       {relTitle}
                     </Text>
                     <Text
-                      style={[styles.relatedCardMeta, { color: theme.textSecondary }]}
+                      style={[
+                        styles.relatedCardMeta,
+                        { color: theme.textSecondary },
+                      ]}
                     >
                       {relSource}
-                      {relDate ? ` • ${new Date(relDate).toLocaleDateString()}` : ""}
+                      {relDate
+                        ? ` • ${new Date(relDate).toLocaleDateString()}`
+                        : ""}
                     </Text>
                   </View>
                 </Pressable>
