@@ -2,15 +2,20 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
-import { useTheme } from "@/hooks/use-theme";
 import { useInteresesCatalogo } from "@/hooks/use-intereses-catalogo";
 import { usePreferenciasIntereses } from "@/hooks/use-preferencias-intereses";
+import { useTheme } from "@/hooks/use-theme";
 
 export default function InteresesScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { intereses, loading: loadingCatalogo } = useInteresesCatalogo();
-  const { selected, loading: loadingPrefs, toggle, saving } = usePreferenciasIntereses();
+  const {
+    selected,
+    loading: loadingPrefs,
+    toggle,
+    saving,
+  } = usePreferenciasIntereses();
 
   const loading = loadingCatalogo || loadingPrefs;
 
@@ -29,12 +34,13 @@ export default function InteresesScreen() {
     >
       <Text style={[styles.title, { color: theme.text }]}>Intereses</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Elige los temas que quieres ver en tu feed.
         {saving ? " Guardando..." : ""}
       </Text>
       <View style={styles.chips}>
         {loading && intereses.length === 0 ? (
-          <Text style={{ color: theme.textSecondary }}>Cargando intereses...</Text>
+          <Text style={{ color: theme.textSecondary }}>
+            Cargando intereses...
+          </Text>
         ) : null}
         {intereses.map((interest) => {
           const isSelected = selected.includes(interest.id);
