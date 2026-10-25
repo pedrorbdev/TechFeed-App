@@ -9,14 +9,16 @@ load_dotenv()
 # Columnas reales de la tabla 
 #oticias en Supabase.
 # Un campo nuevo en el spider se ignora hasta que se agregue aqu (y a la tabla).
-COLUMNAS_NOTICIAS = (
+COLUMNAS_NOTICIAS = [
     "titulo",
     "url",
     "resumen",
+    "image_url",
+    "contenido",
     "fuente",
     "categoria",
     "score",
-)
+]
 
 
 class SupabasePipeline:
