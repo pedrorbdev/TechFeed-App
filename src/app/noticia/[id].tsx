@@ -1,13 +1,14 @@
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useTheme } from "@/hooks/use-theme";
 import { useNoticia } from "@/hooks/use-noticia";
 import { useNoticiasRelacionadas } from "@/hooks/use-noticias-relacionadas";
+import { getNewsImageUri } from "@/utils/news-image";
 
 export default function NewsDetailScreen() {
   const theme = useTheme();
@@ -84,7 +85,6 @@ export default function NewsDetailScreen() {
     "";
   const source = item.source || item.fuente || item.origin || item.site || "Fuente desconocida";
   const categoryFinal = item.category || item.categoria || item.tag || "General";
-  const imageUrl = item.url || item.image_url || item.image || item.imagen || item.img;
   const publishedAt = item.published_at || item.publishedAt || item.created_at || item.date;
   const originalUrl = item.url || item.original_url || item.link || item.link_url || item.source_url;
 
@@ -129,9 +129,7 @@ export default function NewsDetailScreen() {
           </Text>
         </Pressable>
 
-        {imageUrl ? (
-          <Image source={{ uri: imageUrl }} style={styles.image} contentFit="cover" />
-        ) : null}
+        <NewsImage uri={getNewsImageUri(item)} variant="detail" />
 
         <View style={styles.header}>
           <Text style={[styles.category, { color: theme.textSecondary }]}>
@@ -230,11 +228,6 @@ export default function NewsDetailScreen() {
                 relatedItem.fuente ||
                 relatedItem.origin ||
                 "Fuente desconocida";
-              const relImage =
-                relatedItem.url ||
-                relatedItem.image_url ||
-                relatedItem.image ||
-                relatedItem.imagen;
               const relDate =
                 relatedItem.published_at ||
                 relatedItem.publishedAt ||
@@ -247,13 +240,7 @@ export default function NewsDetailScreen() {
                   onPress={() => relId && router.push(`/noticia/${relId}` as any)}
                   style={[styles.relatedCard, { backgroundColor: theme.backgroundElement }]}
                 >
-                  {relImage ? (
-                    <Image
-                      source={{ uri: relImage }}
-                      style={styles.relatedImage}
-                      contentFit="cover"
-                    />
-                  ) : null}
+                  <NewsImage uri={getNewsImageUri(relatedItem)} variant="related" />
                   <View style={styles.relatedContent}>
                     <Text
                       style={[styles.relatedCardTitle, { color: theme.text }]}
@@ -320,11 +307,6 @@ const styles = StyleSheet.create({
   },
   backLinkText: {
     fontSize: 14,
-  },
-  image: {
-    width: "100%",
-    height: 250,
-    borderRadius: Spacing.three,
   },
   header: {
     gap: Spacing.two,
@@ -404,10 +386,6 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.two,
     overflow: "hidden",
     gap: Spacing.two,
-  },
-  relatedImage: {
-    width: 100,
-    height: 100,
   },
   relatedContent: {
     flex: 1,

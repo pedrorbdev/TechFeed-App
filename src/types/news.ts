@@ -7,6 +7,7 @@ export type NewsItem = {
   category: string;
   publishedAt: string; // ISO date
   isFeatured?: boolean;
+  image_url?: string | null;
 };
 
 export type FeedGroup = {

@@ -1,11 +1,12 @@
-import { Image } from "expo-image";
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
+import { getNewsImageUri } from "@/utils/news-image";
 
 export default function TopScreen() {
   const theme = useTheme();
@@ -47,8 +48,6 @@ export default function TopScreen() {
         const source =
           item.source || item.fuente || item.origin || item.site || "";
         const category = item.category || item.categoria || item.tag || "";
-        const imageUrl =
-          item.url || item.image_url || item.image || item.imagen || item.img;
         const publishedAt =
           item.published_at || item.publishedAt || item.created_at;
         const itemId = item.id || item.uuid || item._id;
@@ -59,13 +58,7 @@ export default function TopScreen() {
             onPress={() => itemId && router.push(`/noticia/${itemId}` as any)}
             style={[styles.card, { backgroundColor: theme.backgroundElement }]}
           >
-            {imageUrl ? (
-              <Image
-                source={{ uri: imageUrl }}
-                style={styles.image}
-                contentFit="cover"
-              />
-            ) : null}
+            <NewsImage uri={getNewsImageUri(item)} variant="hero" />
             <View style={styles.cardContent}>
               {category ? (
                 <Text style={[styles.category, { color: theme.textSecondary }]}>
@@ -118,10 +111,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: Spacing.three,
     overflow: "hidden",
-  },
-  image: {
-    width: "100%",
-    height: 200,
   },
   cardContent: {
     padding: Spacing.three,
