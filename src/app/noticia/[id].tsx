@@ -81,16 +81,9 @@ export default function NewsDetailScreen() {
 
   const title =
     item.title || item.titulo || item.name || item.nombre || "Sin título";
-  const summary =
-    item.summary ||
-    item.resumen ||
-    item.description ||
-    item.descripcion ||
-    item.content ||
-    item.contenido ||
-    item.body ||
-    item.texto ||
-    "";
+  const contenido = typeof item.contenido === "string" ? item.contenido : "";
+  const resumen = typeof item.resumen === "string" ? item.resumen : "";
+  const summary = contenido.trim() ? contenido : resumen.trim() ? resumen : "";
   const source =
     item.source ||
     item.fuente ||
