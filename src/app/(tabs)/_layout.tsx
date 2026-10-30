@@ -15,17 +15,23 @@ export default function TabLayout() {
     >
       <NativeTabs.Trigger name="top">
         <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require("@/assets/images/tabIcons/home.png")} />
+        <NativeTabs.Trigger.Icon
+          src={require("@/assets/images/tabIcons/home.png")}
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="feed">
         <NativeTabs.Trigger.Label>Noticias</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require("@/assets/images/tabIcons/explore.png")} />
+        <NativeTabs.Trigger.Icon
+          src={require("@/assets/images/tabIcons/noticias.png")}
+        />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="intereses">
         <NativeTabs.Trigger.Label>Intereses</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon src={require("@/assets/images/tabIcons/explore.png")} />
+        <NativeTabs.Trigger.Icon
+          src={require("@/assets/images/tabIcons/explore.png")}
+        />
       </NativeTabs.Trigger>
     </NativeTabs>
   );
