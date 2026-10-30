@@ -1,6 +1,6 @@
 # SPEC 08 — Scraper Dev.to (tag dinámico)
 
-> **Status:** Borrador
+> **Status:** Aprobado
 > **Depends on:** none
 > **Date:** 2026-10-30
 > **Objective:** Añadir el spider `devto`, que recibe un tag y extrae las noticias de `https://dev.to/t/{tag}` con el cuerpo completo del detalle, guardándolas en `noticias` con el contrato de 8 campos.
@@ -204,18 +204,18 @@ Si la validación pasa, el `upsert` real se hace con:
 
 ## Identified risks
 
-| Risk                                           | Mitigation                                                                                                                                      |
-| :--------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Risk                                           | Mitigation                                                                                                                                         |
+| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Cambios de maquetación en listado o detalle    | Selectores por clase (`div.crayons-story`, `h2.crayons-story__title a`, `#article-body`, `div.highlight`) y validación offline antes del `upsert`. |
-| El listado no trae extracto                    | El `resumen` se rellena siempre desde `og:description` del detalle y, si falta, queda `""`.                                                      |
-| El tag no existe o se renombra                 | `start_urls` recibe un 404: el crawl termina con 0 ítems y un error en el log; no se escribe nada en Supabase.                                  |
-| El CDN/WAF responde 403 o 429                  | User-Agent de navegador, `DOWNLOAD_DELAY = 1.0` global y `handle_httpstatus_list` + `errback_detalle`.                                          |
-| El código pierde indentación al normalizar     | Los bloques de código se procesan por línea (`splitlines()` + `rstrip()`), nunca con `" ".join(...)`.                                           |
-| El panel de acciones se cuela en `contenido`   | El texto de código se extrae solo de `pre`, no del `div.highlight` completo.                                                                     |
-| `og:image` es una tarjeta social generada      | Se prioriza `a.crayons-article__cover img`; si no hay portada real, se acepta `og:image` o `None` según el fallback.                             |
-| Listas anidadas duplican texto                 | Se acepta: no aparecen en las notas revisadas; si aparecen, el texto del `li` padre incluye el de los hijos.                                    |
-| El `upsert` falla por campos extra o faltantes | El ítem tiene exactamente las 8 claves de `COLUMNAS_NOTICIAS` y se valida offline antes de escribir.                                            |
-| Entidades HTML o `&nbsp;` en `contenido`       | `::text` decodifica el texto y `" ".join(texto.split())` colapsa espacios y `\xa0`.                                                             |
+| El listado no trae extracto                    | El `resumen` se rellena siempre desde `og:description` del detalle y, si falta, queda `""`.                                                        |
+| El tag no existe o se renombra                 | `start_urls` recibe un 404: el crawl termina con 0 ítems y un error en el log; no se escribe nada en Supabase.                                     |
+| El CDN/WAF responde 403 o 429                  | User-Agent de navegador, `DOWNLOAD_DELAY = 1.0` global y `handle_httpstatus_list` + `errback_detalle`.                                             |
+| El código pierde indentación al normalizar     | Los bloques de código se procesan por línea (`splitlines()` + `rstrip()`), nunca con `" ".join(...)`.                                              |
+| El panel de acciones se cuela en `contenido`   | El texto de código se extrae solo de `pre`, no del `div.highlight` completo.                                                                       |
+| `og:image` es una tarjeta social generada      | Se prioriza `a.crayons-article__cover img`; si no hay portada real, se acepta `og:image` o `None` según el fallback.                               |
+| Listas anidadas duplican texto                 | Se acepta: no aparecen en las notas revisadas; si aparecen, el texto del `li` padre incluye el de los hijos.                                       |
+| El `upsert` falla por campos extra o faltantes | El ítem tiene exactamente las 8 claves de `COLUMNAS_NOTICIAS` y se valida offline antes de escribir.                                               |
+| Entidades HTML o `&nbsp;` en `contenido`       | `::text` decodifica el texto y `" ".join(texto.split())` colapsa espacios y `\xa0`.                                                                |
 
 ## What is **not** in this spec
 
