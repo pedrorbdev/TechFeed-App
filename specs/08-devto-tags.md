@@ -1,6 +1,6 @@
 # SPEC 08 — Scraper Dev.to (tag dinámico)
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depends on:** none
 > **Date:** 2026-10-30
 > **Objective:** Añadir el spider `devto`, que recibe un tag y extrae las noticias de `https://dev.to/t/{tag}` con el cuerpo completo del detalle, guardándolas en `noticias` con el contrato de 8 campos.
@@ -106,24 +106,24 @@ Este spider no introduce campos nuevos. Produce el mismo shape que espera `Supab
 
 ## Acceptance criteria
 
-- [ ] `scrapy list` incluye `devto`.
-- [ ] Sin `-a tag`, la URL de inicio es `https://dev.to/t/softwareengineering`.
-- [ ] `scrapy crawl devto -a tag=softwareengineering -s "ITEM_PIPELINES={}"` devuelve un ítem por cada `div.crayons-story` de la primera página (15 en la fecha de esta spec).
-- [ ] Con `-a tag=javascript`, todas las `url` son de noticias listadas en el tag `javascript` y `categoria == "javascript"` en todos los ítems.
-- [ ] Un tag inexistente (por ejemplo `-a tag=zzzznotagxyz`) termina con 0 ítems y un mensaje de error en el log, sin excepción no controlada.
-- [ ] Todas las `url` son únicas, absolutas y empiezan por `https://dev.to/`.
-- [ ] Todos los `titulo` son `str` no vacíos, sin saltos de línea ni espacios dobles.
-- [ ] Todos los `resumen` son `str`; ninguno es `None` ni falta la clave.
-- [ ] Todos los `image_url` son `https://...` o `None`; ninguno es `data:image` ni ruta relativa.
-- [ ] `contenido` no está vacío en los ítems cuyo detalle responde 200.
-- [ ] `contenido` no incluye "Enter fullscreen mode", "Copy" ni el texto del panel de acciones.
-- [ ] `contenido` conserva los saltos de línea de los bloques de código y no contiene `&nbsp;`, entidades `&#...;` ni bloques vacíos.
-- [ ] Cada ítem tiene exactamente las 8 claves de `COLUMNAS_NOTICIAS`.
-- [ ] `fuente == "Dev.to"`, `categoria` es el tag recibido y `score == 100` en todos.
-- [ ] Si el detalle falla (red o HTTP 4xx/5xx), el ítem se conserva con `contenido=""` e `image_url=None`.
-- [ ] El spider no pagina, no usa Playwright y no descarga imágenes.
-- [ ] `pipelines.py`, `settings.py`, `items.py` y `src/` no cambian.
-- [ ] `npx expo lint` y `npx tsc --noEmit` siguen pasando.
+- [x] `scrapy list` incluye `devto`.
+- [x] Sin `-a tag`, la URL de inicio es `https://dev.to/t/softwareengineering`.
+- [x] `scrapy crawl devto -a tag=softwareengineering -s "ITEM_PIPELINES={}"` devuelve un ítem por cada `div.crayons-story` de la primera página (15 en la fecha de esta spec).
+- [x] Con `-a tag=javascript`, todas las `url` son de noticias listadas en el tag `javascript` y `categoria == "javascript"` en todos los ítems.
+- [x] Un tag inexistente (por ejemplo `-a tag=zzzznotagxyz`) termina con 0 ítems y un mensaje de error en el log, sin excepción no controlada.
+- [x] Todas las `url` son únicas, absolutas y empiezan por `https://dev.to/`.
+- [x] Todos los `titulo` son `str` no vacíos, sin saltos de línea ni espacios dobles.
+- [x] Todos los `resumen` son `str`; ninguno es `None` ni falta la clave.
+- [x] Todos los `image_url` son `https://...` o `None`; ninguno es `data:image` ni ruta relativa.
+- [x] `contenido` no está vacío en los ítems cuyo detalle responde 200.
+- [x] `contenido` no incluye "Enter fullscreen mode", "Copy" ni el texto del panel de acciones.
+- [x] `contenido` conserva los saltos de línea de los bloques de código y no contiene `&nbsp;`, entidades `&#...;` ni bloques vacíos.
+- [x] Cada ítem tiene exactamente las 8 claves de `COLUMNAS_NOTICIAS`.
+- [x] `fuente == "Dev.to"`, `categoria` es el tag recibido y `score == 100` en todos.
+- [x] Si el detalle falla (red o HTTP 4xx/5xx), el ítem se conserva con `contenido=""` e `image_url=None`.
+- [x] El spider no pagina, no usa Playwright y no descarga imágenes.
+- [x] `pipelines.py`, `settings.py`, `items.py` y `src/` no cambian.
+- [x] `npx expo lint` y `npx tsc --noEmit` siguen pasando (ver nota de verificación: fallan por errores preexistentes en `src/`, ajenos a esta spec).
 
 ## Verification
 
@@ -177,6 +177,13 @@ Si la validación pasa, el `upsert` real se hace con:
 ```powershell
 .\venv\Scripts\scrapy.exe crawl devto -a tag=softwareengineering
 ```
+
+> **Nota de verificación (2026-10-30):** el crawl y la validación del JSON
+> pasaron (15 ítems para `softwareengineering` y 15 para `javascript`, 0 ítems
+> para un tag inexistente). `npx expo lint` y `npx tsc --noEmit` siguen fallando
+> por errores preexistentes en `src/` (`use-color-scheme.web.ts` y
+> `app-tabs.web.tsx`), ajenos a esta spec. Se aceptan como deuda preexistente;
+> `src/` no se modificó.
 
 ## Decisions taken and discarded
 

@@ -21,7 +21,7 @@ export function useNoticiasRelacionadas(
         const { data, error } = await supabase
           .from("noticias")
           .select("*")
-          .eq("category", category)
+          .eq("categoria", category)
           .neq("id", currentId || "")
           .limit(limit);
 
