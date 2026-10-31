@@ -5,6 +5,7 @@
 
 import '@/global.css';
 
+import { DarkTheme, DefaultTheme } from 'expo-router';
 import { Platform } from 'react-native';
 
 export const Colors = {
@@ -25,6 +26,38 @@ export const Colors = {
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+/**
+ * Tema de React Navigation derivado de nuestra paleta.
+ *
+ * `DefaultTheme`/`DarkTheme` de React Navigation usan sus propios colores
+ * (`background: rgb(242,242,242)`, `card: rgb(255,255,255)`), que no coinciden
+ * con `Colors` y se ven como un parpadeo claro durante las transiciones.
+ */
+export const NavigationTheme = {
+  light: {
+    ...DefaultTheme,
+    colors: {
+      ...DefaultTheme.colors,
+      primary: Colors.light.text,
+      background: Colors.light.background,
+      card: Colors.light.background,
+      text: Colors.light.text,
+      border: Colors.light.backgroundElement,
+    },
+  },
+  dark: {
+    ...DarkTheme,
+    colors: {
+      ...DarkTheme.colors,
+      primary: Colors.dark.text,
+      background: Colors.dark.background,
+      card: Colors.dark.background,
+      text: Colors.dark.text,
+      border: Colors.dark.backgroundElement,
+    },
+  },
+};
 
 export const Fonts = Platform.select({
   ios: {

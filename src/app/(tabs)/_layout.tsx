@@ -13,21 +13,30 @@ export default function TabLayout() {
       indicatorColor={colors.backgroundElement}
       labelStyle={{ selected: { color: colors.text } }}
     >
-      <NativeTabs.Trigger name="top">
+      <NativeTabs.Trigger
+        name="top"
+        contentStyle={{ backgroundColor: colors.background }}
+      >
         <NativeTabs.Trigger.Label>Inicio</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require("@/assets/images/tabIcons/home.png")}
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="feed">
+      <NativeTabs.Trigger
+        name="feed"
+        contentStyle={{ backgroundColor: colors.background }}
+      >
         <NativeTabs.Trigger.Label>Noticias</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require("@/assets/images/tabIcons/noticias.png")}
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="intereses">
+      <NativeTabs.Trigger
+        name="intereses"
+        contentStyle={{ backgroundColor: colors.background }}
+      >
         <NativeTabs.Trigger.Label>Intereses</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
           src={require("@/assets/images/tabIcons/explore.png")}

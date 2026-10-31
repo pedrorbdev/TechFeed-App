@@ -1,26 +1,42 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import { Stack } from 'expo-router';
+import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { Platform, useColorScheme } from 'react-native';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect } from 'react';
+import { Appearance } from 'react-native';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import { Colors } from '@/constants/theme';
+import { Colors, NavigationTheme } from '@/constants/theme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
 
 SplashScreen.preventAutoHideAsync();
 
+// Pinta el root view nativo antes del primer frame de React. En Android el
+// `windowBackground` es blanco por defecto y es la capa que se ve detrás de las
+// pantallas durante las transiciones (flash blanco en modo oscuro).
+SystemUI.setBackgroundColorAsync(
+  Colors[Appearance.getColorScheme() === 'dark' ? 'dark' : 'light'].background,
+).catch(() => {});
+
 export default function RootLayout() {
   const colorScheme = useColorScheme();
-  const theme = Colors[colorScheme === 'dark' ? 'dark' : 'light'];
+  const isDark = colorScheme === 'dark';
+  const theme = Colors[isDark ? 'dark' : 'light'];
+
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(theme.background).catch(() => {});
+  }, [theme.background]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={isDark ? NavigationTheme.dark : NavigationTheme.light}>
       <AnimatedSplashOverlay />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: theme.background },
-          animation: Platform.OS === 'android' ? 'fade' : 'slide_from_right',
-          animationDuration: Platform.OS === 'android' ? 150 : undefined,
+          // `fade` vuelve translúcida la pantalla en Android y deja ver el
+          // contenedor nativo durante toda la animación. `slide_from_right`
+          // tapa en vez de mezclar, así que no expone ningún fondo.
+          animation: 'slide_from_right',
         }}
       >
         <Stack.Screen name="(tabs)" />
