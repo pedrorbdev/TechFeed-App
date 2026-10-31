@@ -13,9 +13,10 @@ class DevToSpider(scrapy.Spider):
         },
     }
 
-    def __init__(self, tag="softwareengineering", *args, **kwargs):
+    def __init__(self, tag="softwareengineering", interes=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.tag = tag.strip().strip("/").lower()
+        self.interes = (interes or self.tag).strip().lower()
         self.start_urls = [f"https://dev.to/t/{self.tag}"]
         self._urls_vistas = set()
 
@@ -190,7 +191,7 @@ class DevToSpider(scrapy.Spider):
                 "image_url": None,
                 "contenido": "",
                 "fuente": "Dev.to",
-                "categoria": self.tag,
+                "categoria": self.interes,
                 "score": 100,
             }
 

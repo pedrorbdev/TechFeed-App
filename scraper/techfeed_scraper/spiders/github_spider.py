@@ -13,9 +13,10 @@ class GithubBlogSpider(scrapy.Spider):
         },
     }
 
-    def __init__(self, categoria="engineering", *args, **kwargs):
+    def __init__(self, categoria="engineering", interes=None, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.categoria = categoria.strip().strip("/").lower()
+        self.interes = (interes or self.categoria).strip().lower()
         self.start_urls = [f"https://github.blog/category/{self.categoria}/"]
         self._urls_vistas = set()
 
@@ -168,7 +169,7 @@ class GithubBlogSpider(scrapy.Spider):
                 "image_url": None,
                 "contenido": "",
                 "fuente": "GitHub Blog",
-                "categoria": self.categoria,
+                "categoria": self.interes,
                 "score": 100,
             }
 
