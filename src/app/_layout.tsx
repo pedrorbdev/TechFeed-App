@@ -7,6 +7,7 @@ import { Appearance } from 'react-native';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors, NavigationTheme } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useNotificacionesNuevas } from '@/hooks/use-notificaciones-nuevas';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -21,6 +22,7 @@ export default function RootLayout() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const theme = Colors[isDark ? 'dark' : 'light'];
+  useNotificacionesNuevas();
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(theme.background).catch(() => {});

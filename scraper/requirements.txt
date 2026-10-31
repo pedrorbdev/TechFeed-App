@@ -1,0 +1,3 @@
+Scrapy==2.19.0
+supabase==2.33.0
+python-dotenv==1.2.4

@@ -1,20 +1,52 @@
 import { router } from "expo-router";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
+import { marcarFeedVisto } from "@/services/avisos-noticias";
+import { EPOCH } from "@/utils/notificaciones";
 
 export default function FeedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { noticias, loading } = useNoticias();
+  const { noticias, loading, error } = useNoticias();
+  const marcadoRef = useRef(false);
 
   useEffect(() => {
     console.log("NOTICIAS EN FEED:", JSON.stringify(noticias, null, 2));
   }, [noticias]);
+
+  useEffect(() => {
+    if (marcadoRef.current) return;
+    if (loading) return;
+    if (error) return;
+    if (!Array.isArray(noticias) || noticias.length === 0) {
+      // Si no hay filas, marcar con EPOCH para no bloquear indebidamente
+      marcadoRef.current = true;
+      marcarFeedVisto(EPOCH).catch(() => {});
+      return;
+    }
+    let maxCreatedAt: string | null = null;
+    for (let i = 0; i < noticias.length; i++) {
+      const n: any = noticias[i];
+      const ca = n?.created_at || n?.createdAt || null;
+      if (typeof ca === "string") {
+        if (!maxCreatedAt || ca > maxCreatedAt) {
+          maxCreatedAt = ca;
+        }
+      }
+    }
+    if (!maxCreatedAt) {
+      marcadoRef.current = true;
+      marcarFeedVisto(EPOCH).catch(() => {});
+      return;
+    }
+    marcadoRef.current = true;
+    marcarFeedVisto(maxCreatedAt).catch(() => {});
+  }, [loading, error, noticias]);
 
   const sections = useMemo(() => {
     const groups: Record<string, any[]> = {};
