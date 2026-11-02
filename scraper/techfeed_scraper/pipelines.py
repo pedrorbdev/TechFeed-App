@@ -1,10 +1,22 @@
+import logging
 import os
 
 from dotenv import load_dotenv
 from itemadapter import ItemAdapter
 from supabase import create_client
 
+from techfeed_scraper.limite import (
+    LIMITE_POR_DEFECTO,
+    cargar_urls_conocidas,
+    configurar_cupo,
+    contar_noticias_de_hoy,
+    esta_configurado,
+    obtener_cupo,
+)
+
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 # Columnas reales de la tabla 
 #oticias en Supabase.
@@ -33,6 +45,26 @@ class SupabasePipeline:
 
         self.supabase = create_client(supabase_url, supabase_key)
 
+    def open_spider(self):
+        """Inicializa el cupo diario si no lo hizo ``run_preferencias.py``."""
+        if esta_configurado():
+            return
+
+        limite = os.getenv("LIMITE_NOTICIAS_DIARIO", str(LIMITE_POR_DEFECTO))
+        try:
+            configurar_cupo(
+                limite=limite,
+                consumidas=contar_noticias_de_hoy(self.supabase),
+                urls_conocidas=cargar_urls_conocidas(self.supabase),
+            )
+        except Exception as exc:
+            logger.warning(
+                "No se pudo leer el cupo diario desde Supabase (%s); "
+                "se usa el límite del entorno sin URLs conocidas.",
+                exc,
+            )
+            configurar_cupo(limite=limite, consumidas=0, urls_conocidas=set())
+
     def process_item(self, item, spider):
         datos_completos = ItemAdapter(item).asdict()
 
@@ -49,8 +81,21 @@ class SupabasePipeline:
             if clave in COLUMNAS_NOTICIAS
         }
 
-        if not datos.get("url"):
+        url = datos.get("url")
+        if not url:
             spider.logger.warning("Item sin 'url'; se omite el upsert en Supabase.")
+            return item
+
+        cupo = obtener_cupo()
+
+        if cupo.ya_guardada(url):
+            spider.logger.info("Noticia ya conocida; se omite: %s", url)
+            return item
+
+        if not cupo.asegurar_reserva(url):
+            spider.logger.warning(
+                "Cupo diario agotado (%s); se omite: %s", cupo.resumen(), url
+            )
             return item
 
         try:
@@ -59,10 +104,12 @@ class SupabasePipeline:
                 .upsert(datos, on_conflict="url")
                 .execute()
             )
-            spider.logger.info("Noticia guardada en Supabase: %s", datos.get("url"))
-        except Exception as exc:
-            spider.logger.error(
-                "Error al guardar en Supabase (%s): %s", datos.get("url"), exc
+            cupo.confirmar(url)
+            spider.logger.info(
+                "Noticia guardada en Supabase: %s (cupo %s)", url, cupo.resumen()
             )
+        except Exception as exc:
+            cupo.descartar(url)
+            spider.logger.error("Error al guardar en Supabase (%s): %s", url, exc)
 
         return item

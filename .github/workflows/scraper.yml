@@ -2,7 +2,8 @@ name: Scraper TechFeed
 
 on:
   schedule:
-    - cron: "0 */12 * * *"
+    # 6:00 am America/Mexico_City (UTC-6, sin horario de verano) = 12:00 UTC
+    - cron: "0 12 * * *"
   workflow_dispatch:
 
 permissions:
@@ -32,3 +33,4 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          LIMITE_NOTICIAS_DIARIO: "20"

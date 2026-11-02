@@ -43,7 +43,7 @@ El proyecto está dividido en dos ecosistemas principales que operan de forma de
 ```text
 ├── .github/
 │   └── workflows/
-│       └── scraper.yml         # Configuración del Cron Job
+│       └── scraper.yml         # Cron diario 6:00 am CDMX (límite 20 noticias/día)
 ├── mobile/                     # Código fuente de React Native (Expo)
 │   ├── src/
 │   │   ├── screens/            # Inicio, Noticias, Settings, DetalleNoticia

@@ -1,5 +1,7 @@
 import scrapy
 
+from techfeed_scraper.limite import obtener_cupo
+
 
 class DevToSpider(scrapy.Spider):
     name = "devto"
@@ -13,12 +15,30 @@ class DevToSpider(scrapy.Spider):
         },
     }
 
-    def __init__(self, tag="softwareengineering", interes=None, *args, **kwargs):
+    def __init__(
+        self, tag="softwareengineering", interes=None, max_items=None, *args, **kwargs
+    ):
         super().__init__(*args, **kwargs)
         self.tag = tag.strip().strip("/").lower()
         self.interes = (interes or self.tag).strip().lower()
         self.start_urls = [f"https://dev.to/t/{self.tag}"]
         self._urls_vistas = set()
+        self.max_items = int(max_items) if max_items not in (None, "") else None
+        self._encolados = 0
+
+    def _puede_encolar(self, url):
+        """Reserva cupo local y global antes de descargar el detalle."""
+        if self.max_items is not None and self._encolados >= self.max_items:
+            return False
+        if not obtener_cupo().reservar(url):
+            return False
+        self._encolados += 1
+        return True
+
+    def _sin_cupo(self):
+        if self.max_items is not None and self._encolados >= self.max_items:
+            return True
+        return obtener_cupo().restantes <= 0
 
     @staticmethod
     def _normalizar(texto):
@@ -182,6 +202,16 @@ class DevToSpider(scrapy.Spider):
                 continue
             if url in self._urls_vistas:
                 continue
+
+            if not self._puede_encolar(url):
+                if self._sin_cupo():
+                    self.logger.info(
+                        "Cupo diario alcanzado (%s); se detiene el crawl.",
+                        obtener_cupo().resumen(),
+                    )
+                    break
+                continue
+
             self._urls_vistas.add(url)
 
             item = {
