@@ -19,12 +19,12 @@
 ## Routing/structure
 - Routes: `src/app/` (each file = screen). Root layout `src/app/_layout.tsx` wraps with `ThemeProvider`, shows `AnimatedSplashOverlay`, renders `AppTabs`.
 - Path aliases: `@/* -> ./src/*`, `@/assets/* -> ./assets/*` (tsconfig)
-- `app.json`: `scheme: techfeedapp`, web `output: server`, `experiments.typedRoutes: true`, `reactCompiler: true`, Expo Router + Splash Screen plugins
+- `app.json`: `scheme: nerdeala`, web `output: server`, `experiments.typedRoutes: true`, `reactCompiler: true`, Expo Router + Splash Screen plugins
 
 ## Native/infra
 - No `ios/`/`android/` in repo (generated). Configure via `app.json` + config plugins. Don't edit generated native dirs.
 - After adding native libs: need dev build (`npx expo run:ios|android` or `eas build --profile development`). Expo Go only has bundled modules.
-- Assets in `assets/images/`, iOS icon in `./assets/expo.icon`
+- Assets in `assets/images/`; icono fuente `icono.jpg` → derivados `icon.png`, `android-icon-foreground.png`, `android-icon-monochrome.png`, `splash-icon.png`, `favicon.png`
 - EAS: use `bunx eas-cli <cmd>` or `npx eas-cli@latest <cmd>`
 
 ## Scraper

@@ -106,7 +106,7 @@ export default function NewsDetailScreen() {
   const fullDate = publishedDate.toLocaleString();
   const wordCount = (
     summary +
-    " Esta noticia forma parte del feed de TechFeed. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación."
+    " Esta noticia forma parte del feed de NerDeala. Para conocer todos los detalles, actualizaciones y el contenido completo, puedes consultar la fuente original utilizando el botón a continuación."
   )
     .split(/\s+/)
     .filter(Boolean).length;
@@ -206,14 +206,14 @@ export default function NewsDetailScreen() {
             </Text>
           ) : null}
           {/*<Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-            Esta noticia forma parte del feed de TechFeed. Para conocer todos los
+            Esta noticia forma parte del feed de NerDeala. Para conocer todos los
             detalles, actualizaciones y el contenido completo, puedes consultar la
             fuente original utilizando el botón a continuación.
           </Text>
           <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
             Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
             y descubre más contenido relacionado con este tema directamente desde
-            TechFeed.
+            NerDeala.
           </Text>*/}
         </View>
 
