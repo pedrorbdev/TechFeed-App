@@ -3,6 +3,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LoadingIndicator } from "@/components/loading-indicator";
 import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticia } from "@/hooks/use-noticia";
@@ -15,7 +16,7 @@ export default function NewsDetailScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
 
-  const { noticia: item, loading } = useNoticia(id);
+  const { noticia: item, isLoading, error } = useNoticia(id);
 
   const category = item?.category || item?.categoria;
   const newsId = item?.id || item?.uuid || item?._id;
@@ -25,7 +26,7 @@ export default function NewsDetailScreen() {
     3,
   );
 
-  if (loading) {
+  if (isLoading) {
     return (
       <View
         style={[
@@ -38,9 +39,7 @@ export default function NewsDetailScreen() {
           },
         ]}
       >
-        <Text style={[styles.emptyTitle, { color: theme.text }]}>
-          Cargando...
-        </Text>
+        <LoadingIndicator />
       </View>
     );
   }
@@ -59,11 +58,13 @@ export default function NewsDetailScreen() {
         ]}
       >
         <Text style={[styles.emptyTitle, { color: theme.text }]}>
-          Noticia no encontrada
+          {error ? "No se pudo cargar la noticia" : "Noticia no encontrada"}
         </Text>
-        <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-          No se encontró la noticia con el ID solicitado.
-        </Text>
+        {!error ? (
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
+            No se encontró la noticia con el ID solicitado.
+          </Text>
+        ) : null}
         <Pressable
           style={[
             styles.backButton,

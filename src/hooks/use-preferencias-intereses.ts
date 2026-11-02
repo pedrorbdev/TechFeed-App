@@ -5,14 +5,14 @@ const PREFERENCIAS_ID = "00000000-0000-0000-0000-000000000001";
 
 export function usePreferenciasIntereses() {
   const [selected, setSelected] = useState<string[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<any>(null);
 
   useEffect(() => {
     const cargar = async () => {
       try {
-        setLoading(true);
+        setIsLoading(true);
         const { data, error } = await supabase
           .from("preferencias_usuario")
           .select("selected_interests")
@@ -29,7 +29,7 @@ export function usePreferenciasIntereses() {
         console.error("Error cargando preferencias:", err);
         setError(err);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
@@ -66,5 +66,5 @@ export function usePreferenciasIntereses() {
     }
   };
 
-  return { selected, loading, saving, toggle, error };
+  return { selected, isLoading, saving, toggle, error };
 }

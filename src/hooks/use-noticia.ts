@@ -6,18 +6,18 @@ const UUID_REGEX =
 
 export function useNoticia(id: string | string[] | undefined) {
   const [noticia, setNoticia] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
 
   useEffect(() => {
     const obtenerNoticia = async () => {
       if (!id) {
-        setLoading(false);
+        setIsLoading(false);
         return;
       }
 
       try {
-        setLoading(true);
+        setIsLoading(true);
         const noticiaId = Array.isArray(id) ? id[0] : id;
 
         if (UUID_REGEX.test(noticiaId)) {
@@ -54,12 +54,12 @@ export function useNoticia(id: string | string[] | undefined) {
         console.error("Error obteniendo noticia:", err);
         setError(err);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     obtenerNoticia();
   }, [id]);
 
-  return { noticia, loading, error };
+  return { noticia, isLoading, error };
 }

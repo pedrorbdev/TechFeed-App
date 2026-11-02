@@ -3,13 +3,13 @@ import { useEffect, useState } from "react";
 
 export function useNoticias() {
   const [noticias, setNoticias] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
 
   useEffect(() => {
     const obtenerNoticias = async () => {
       try {
-        setLoading(true);
+        setIsLoading(true);
         const { data, error } = await supabase.from("noticias").select("*");
 
         if (error) {
@@ -23,12 +23,12 @@ export function useNoticias() {
         //console.error("Error conectando a Supabase:", err);
         setError(err);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     obtenerNoticias();
   }, []);
 
-  return { noticias, loading, error };
+  return { noticias, isLoading, error };
 }

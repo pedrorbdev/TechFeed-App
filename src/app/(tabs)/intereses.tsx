@@ -1,6 +1,7 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LoadingIndicator } from "@/components/loading-indicator";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useInteresesCatalogo } from "@/hooks/use-intereses-catalogo";
 import { usePreferenciasIntereses } from "@/hooks/use-preferencias-intereses";
@@ -9,15 +10,21 @@ import { useTheme } from "@/hooks/use-theme";
 export default function InteresesScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { intereses, loading: loadingCatalogo } = useInteresesCatalogo();
+  const {
+    intereses,
+    isLoading: isLoadingCatalogo,
+    error: catalogoError,
+  } = useInteresesCatalogo();
   const {
     selected,
-    loading: loadingPrefs,
+    isLoading: isLoadingPrefs,
     toggle,
     saving,
+    error: preferenciasError,
   } = usePreferenciasIntereses();
 
-  const loading = loadingCatalogo || loadingPrefs;
+  const isLoading = isLoadingCatalogo || isLoadingPrefs;
+  const hasError = catalogoError !== null || preferenciasError !== null;
 
   return (
     <ScrollView
@@ -36,41 +43,44 @@ export default function InteresesScreen() {
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
         {saving ? " Guardando..." : ""}
       </Text>
-      <View style={styles.chips}>
-        {loading && intereses.length === 0 ? (
-          <Text style={{ color: theme.textSecondary }}>
-            Cargando intereses...
-          </Text>
-        ) : null}
-        {intereses.map((interest) => {
-          const isSelected = selected.includes(interest.id);
-          return (
-            <Pressable
-              key={interest.id}
-              onPress={() => toggle(interest.id)}
-              disabled={saving}
-              style={[
-                styles.chip,
-                {
-                  backgroundColor: theme.backgroundElement,
-                  borderColor: theme.backgroundSelected,
-                },
-                isSelected && { backgroundColor: theme.backgroundSelected },
-                saving && { opacity: 0.6 },
-              ]}
-            >
-              <Text
+      {hasError ? (
+        <Text style={{ color: theme.textSecondary }}>
+          No se pudieron cargar los intereses
+        </Text>
+      ) : isLoading && intereses.length === 0 ? (
+        <LoadingIndicator />
+      ) : (
+        <View style={styles.chips}>
+          {intereses.map((interest) => {
+            const isSelected = selected.includes(interest.id);
+            return (
+              <Pressable
+                key={interest.id}
+                onPress={() => toggle(interest.id)}
+                disabled={saving}
                 style={[
-                  styles.chipText,
-                  { color: isSelected ? theme.text : theme.textSecondary },
+                  styles.chip,
+                  {
+                    backgroundColor: theme.backgroundElement,
+                    borderColor: theme.backgroundSelected,
+                  },
+                  isSelected && { backgroundColor: theme.backgroundSelected },
+                  saving && { opacity: 0.6 },
                 ]}
               >
-                {interest.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+                <Text
+                  style={[
+                    styles.chipText,
+                    { color: isSelected ? theme.text : theme.textSecondary },
+                  ]}
+                >
+                  {interest.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
     </ScrollView>
   );
 }

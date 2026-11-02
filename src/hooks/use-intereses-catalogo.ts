@@ -9,13 +9,13 @@ export type InteresCatalogo = {
 
 export function useInteresesCatalogo() {
   const [intereses, setIntereses] = useState<InteresCatalogo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<any>(null);
 
   useEffect(() => {
     const cargar = async () => {
       try {
-        setLoading(true);
+        setIsLoading(true);
         const { data, error } = await supabase
           .from("intereses")
           .select("*")
@@ -31,12 +31,12 @@ export function useInteresesCatalogo() {
         console.error("Error cargando catálogo de intereses:", err);
         setError(err);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     cargar();
   }, []);
 
-  return { intereses, loading, error };
+  return { intereses, isLoading, error };
 }

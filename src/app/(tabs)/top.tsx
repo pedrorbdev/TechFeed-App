@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LoadingIndicator } from "@/components/loading-indicator";
 import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
@@ -11,7 +12,7 @@ import { getNewsImageUri } from "@/utils/news-image";
 export default function TopScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const { noticias, loading } = useNoticias();
+  const { noticias, isLoading, error } = useNoticias();
 
   const featured = noticias.filter(
     (item: any) => item.isFeatured || item.destacado || item.featured,
@@ -33,10 +34,15 @@ export default function TopScreen() {
     >
       <Text style={[styles.title, { color: theme.text }]}>Inicio</Text>
       {/*<Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Noticias desde Supabase: {noticias.length}{" "}
-        {loading ? "(cargando...)" : ""}
+        Noticias desde Supabase: {noticias.length}
       </Text>*/}
-      {itemsToShow.map((item: any) => {
+      {isLoading ? (
+        <LoadingIndicator />
+      ) : error !== null ? (
+        <Text style={[styles.empty, { color: theme.textSecondary }]}>
+          No se pudieron cargar las noticias
+        </Text>
+      ) : itemsToShow.map((item: any) => {
         const title =
           item.title || item.titulo || item.name || item.nombre || "Sin título";
         const summary =
@@ -83,7 +89,7 @@ export default function TopScreen() {
           </Pressable>
         );
       })}
-      {itemsToShow.length === 0 && (
+      {!isLoading && error === null && itemsToShow.length === 0 && (
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
           No hay noticias
         </Text>

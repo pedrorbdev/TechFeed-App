@@ -7,17 +7,17 @@ export function useNoticiasRelacionadas(
   limit: number = 3
 ) {
   const [relacionadas, setRelacionadas] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const obtenerRelacionadas = async () => {
       if (!category) {
-        setLoading(false);
+        setIsLoading(false);
         return;
       }
 
       try {
-        setLoading(true);
+        setIsLoading(true);
         const { data, error } = await supabase
           .from("noticias")
           .select("*")
@@ -33,12 +33,12 @@ export function useNoticiasRelacionadas(
       } catch (err) {
         console.error("Error obteniendo relacionadas:", err);
       } finally {
-        setLoading(false);
+        setIsLoading(false);
       }
     };
 
     obtenerRelacionadas();
   }, [currentId, category, limit]);
 
-  return { relacionadas, loading };
+  return { relacionadas, isLoading };
 }

@@ -224,11 +224,13 @@ npx expo start
 Abrir la app en Expo Go y comprobar:
 
 1. Al entrar a Noticias se ve el título, los 7 chips y el spinner; después aparece la lista de hoy.
-2. `Hoy` está seleccionado y muestra 51 noticias (conteo al escribir esta spec).
-3. Tocar `Ayer` muestra 107 noticias.
-4. Tocar `sáb 31` muestra 206 noticias.
-5. Tocar `vie 30` muestra 15 noticias.
+2. `Hoy` está seleccionado. Al escribir esta spec (2 de noviembre, hora local) hoy todavía no tenía noticias, así que se muestra `Sin noticias para este día` centrado en el área de la lista.
+3. Tocar `Ayer` muestra 109 noticias.
+4. Tocar `sáb 31` muestra 115 noticias.
+5. Tocar `vie 30` muestra 155 noticias.
 6. Tocar `jue 29`, `mié 28` o `mar 27` muestra `Sin noticias para este día`.
+
+Los conteos son los de la hora local del dispositivo en el momento de escribir esta spec y cambian con cada scrape. La comprobación que manda es la consulta SQL de la sección siguiente, no estos números.
 7. Desplazar la lista: el título y los chips no se mueven.
 8. Abrir una noticia, volver y confirmar que el chip seleccionado se conserva mientras la pestaña siga montada.
 9. Abrir Inicio, el detalle de una noticia e Intereses y confirmar el spinner en cada uno.
@@ -246,7 +248,7 @@ group by 1
 order by 1 desc;
 ```
 
-El conteo de cada chip debe coincidir con la fila del día correspondiente. Las filas sin `published_at` usan `created_at`, pero hoy las 379 filas tienen `published_at`.
+El conteo de cada chip debe coincidir con la fila del día correspondiente. Las filas sin `published_at` usan `created_at`, pero hoy las 379 filas tienen `published_at`. Dev.to guarda `published_at` igual a `created_at` (la hora del scrape), así que sus noticias pertenecen al día local en que se ejecutó el pipeline, no al día UTC de la fuente.
 
 ### Error de red
 
