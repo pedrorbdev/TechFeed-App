@@ -28,8 +28,8 @@
 - EAS: use `bunx eas-cli <cmd>` or `npx eas-cli@latest <cmd>`
 
 ## Scraper
-- `scraper/` es un proyecto Scrapy que corre desde `.github/workflows/scraper.yml` 1 vez al día a las 6:00 am CDMX (cron `0 12 * * *` UTC)
-- `LIMITE_NOTICIAS_DIARIO` (default 20) es el máximo de noticias **nuevas** por día en total; el cupo se reparte entre los crawls del plan (`run_preferencias.py`) y se cuenta con `noticias.created_at` del día en `America/Mexico_City`
+- `scraper/` es un proyecto Scrapy que corre desde `.github/workflows/scraper.yml` 2 veces al día (6:00 am y 6:00 pm CDMX; crons `0 12 * * *` y `0 0 * * *` UTC)
+- `LIMITE_NOTICIAS_DIARIO` (default 40) es el máximo de noticias **nuevas** por día en total; `LIMITE_NOTICIAS_POR_CORRIDA` (default: mitad del diario, 20) es el tope de cada corrida, para que la de la tarde tenga cupo aunque la mañana llene el suyo. El cupo se reparte entre los crawls del plan (`run_preferencias.py`) con pesos GitHub Blog 2, Dev.to 1 e InfoQ 1 (InfoQ se agrega como crawl fijo en cada corrida), y se cuenta con `noticias.created_at` del día en `America/Mexico_City`
 - Para probar el plan sin crawlear: `cd scraper && python run_preferencias.py --dry-run`
 
 ## Gotchas

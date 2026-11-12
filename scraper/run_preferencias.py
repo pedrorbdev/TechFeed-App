@@ -20,6 +20,7 @@ from techfeed_scraper.limite import (
 )
 from techfeed_scraper.spiders.devto_spider import DevToSpider
 from techfeed_scraper.spiders.github_spider import GithubBlogSpider
+from techfeed_scraper.spiders.infoq_spider import InfoqArquitecturaSpider
 
 load_dotenv()
 
@@ -30,12 +31,32 @@ PREFERENCIAS_ID = "00000000-0000-0000-0000-000000000001"
 SPIDERS = {
     "github_blog": GithubBlogSpider,
     "devto": DevToSpider,
+    "infoq_arquitectura": InfoqArquitecturaSpider,
 }
 
 PARAMETROS = {
     "github_blog": "categoria",
     "devto": "tag",
+    "infoq_arquitectura": "categoria",
 }
+
+# Peso de cada fuente al repartir el cupo. GitHub Blog pesa 2× frente a Dev.to
+# e InfoQ, así que recibe la mitad del cupo de cada corrida.
+PESOS_FUENTES = {
+    "github_blog": 2,
+    "devto": 1,
+    "infoq_arquitectura": 1,
+}
+
+# Crawls fijos que se suman al plan en cada corrida, sin depender de las
+# preferencias. InfoQ solo tiene la sección "arquitectura".
+CRAWLS_FIJOS = [
+    {
+        "spider": "infoq_arquitectura",
+        "categoria": "arquitectura",
+        "interes": "arquitectura",
+    },
+]
 
 
 def resolver_crawls(seleccionados, mapeo):
@@ -91,28 +112,80 @@ def leer_limite_diario():
         return LIMITE_POR_DEFECTO
 
 
-def repartir_cupo(plan, limite, dia_del_anio):
-    """Reparte ``limite`` entre los crawls y rota los sobrantes cada día.
+def leer_limite_por_corrida(limite_diario):
+    """Lee ``LIMITE_NOTICIAS_POR_CORRIDA`` (noticias nuevas por corrida).
 
-    Cada crawl recibe ``limite // len(plan)`` y los ``limite % len(plan)``
-    sobrantes se asignan a partir de una posición distinta cada día, para que
-    no se los queden siempre las mismas categorías.
+    Si no está definido, usa la mitad del límite diario para que las dos
+    corridas del día se repartan el cupo equitativamente.
+    """
+    por_defecto = max(1, limite_diario // 2)
+    valor = os.getenv("LIMITE_NOTICIAS_POR_CORRIDA")
+    if valor is None:
+        return por_defecto
+    try:
+        return max(0, int(valor))
+    except (TypeError, ValueError):
+        logger.warning(
+            "LIMITE_NOTICIAS_POR_CORRIDA='%s' no es un entero; se usa %d.",
+            valor,
+            por_defecto,
+        )
+        return por_defecto
+
+
+def repartir_cupo(plan, limite, dia_del_anio):
+    """Reparte ``limite`` priorizando fuentes y rotando sobrantes cada día.
+
+    Primero se reparte el cupo entre fuentes (spiders) según ``PESOS_FUENTES``:
+    GitHub Blog recibe ~2/3 y Dev.to ~1/3. Después, dentro de cada fuente, el
+    cupo se reparte en partes iguales entre sus categorías y los sobrantes se
+    asignan a partir de una posición distinta cada día, para que no se los
+    queden siempre las mismas categorías.
     """
     if not plan:
         return []
 
-    base, sobrante = divmod(max(0, limite), len(plan))
-    inicio = dia_del_anio % len(plan)
-    orden = plan[inicio:] + plan[:inicio]
+    limite = max(0, limite)
 
-    def clave(crawl):
-        return (crawl["spider"], crawl["categoria"])
+    por_fuente = {}
+    for crawl in plan:
+        por_fuente.setdefault(crawl["spider"], []).append(crawl)
 
-    asignaciones = {clave(crawl): base for crawl in plan}
-    for crawl in orden[:sobrante]:
-        asignaciones[clave(crawl)] += 1
+    fuentes = list(por_fuente)
+    pesos = [PESOS_FUENTES.get(fuente, 1) for fuente in fuentes]
+    total_peso = sum(pesos) or 1
 
-    return [dict(crawl, max_items=asignaciones[clave(crawl)]) for crawl in plan]
+    # Reparto entre fuentes por resto mayor.
+    cuotas = []
+    for fuente, peso in zip(fuentes, pesos):
+        exacta = limite * peso / total_peso
+        entera = int(exacta)
+        cuotas.append([fuente, entera, exacta - entera])
+
+    sobrante = limite - sum(cuota[1] for cuota in cuotas)
+    orden_fuentes = sorted(
+        range(len(cuotas)),
+        key=lambda i: (-cuotas[i][2], (i + dia_del_anio) % len(cuotas)),
+    )
+    for i in orden_fuentes[:sobrante]:
+        cuotas[i][1] += 1
+
+    cupo_fuente = {cuota[0]: cuota[1] for cuota in cuotas}
+
+    # Reparto dentro de cada fuente, en partes iguales entre sus categorías.
+    asignaciones = {}
+    for fuente, crawls in por_fuente.items():
+        base, extra = divmod(cupo_fuente[fuente], len(crawls))
+        inicio = dia_del_anio % len(crawls)
+        orden = crawls[inicio:] + crawls[:inicio]
+        for i, crawl in enumerate(orden):
+            clave = (crawl["spider"], crawl["categoria"])
+            asignaciones[clave] = base + (1 if i < extra else 0)
+
+    return [
+        dict(crawl, max_items=asignaciones[(crawl["spider"], crawl["categoria"])])
+        for crawl in plan
+    ]
 
 
 def leer_preferencias(supabase):
@@ -170,12 +243,16 @@ def main(dry_run=False):
         return 1
 
     limite = leer_limite_diario()
+    por_corrida = leer_limite_por_corrida(limite)
     restantes = max(0, limite - consumidas_hoy)
+    cupo_corrida = min(restantes, por_corrida)
     logger.info(
-        "Cupo diario: %d noticias; ya insertadas hoy: %d; disponibles: %d.",
+        "Cupo diario: %d noticias; ya insertadas hoy: %d; disponibles: %d; "
+        "tope de esta corrida: %d.",
         limite,
         consumidas_hoy,
         restantes,
+        cupo_corrida,
     )
 
     plan = resolver_crawls(seleccionados, mapeo)
@@ -186,6 +263,8 @@ def main(dry_run=False):
         )
         return 0
 
+    plan = plan + CRAWLS_FIJOS
+
     if restantes == 0:
         logger.info(
             "El cupo diario ya está completo (%d/%d); no se crawlea hoy.",
@@ -194,8 +273,12 @@ def main(dry_run=False):
         )
         return 0
 
+    if cupo_corrida == 0:
+        logger.info("El tope por corrida es 0; no se crawlea hoy.")
+        return 0
+
     dia_del_anio = datetime.now(ZONA_HORARIA).timetuple().tm_yday
-    plan = repartir_cupo(plan, restantes, dia_del_anio)
+    plan = repartir_cupo(plan, cupo_corrida, dia_del_anio)
 
     imprimir_plan(plan)
 
@@ -203,8 +286,8 @@ def main(dry_run=False):
         return 0
 
     configurar_cupo(
-        limite=limite,
-        consumidas=consumidas_hoy,
+        limite=cupo_corrida,
+        consumidas=0,
         urls_conocidas=urls_conocidas,
     )
 
