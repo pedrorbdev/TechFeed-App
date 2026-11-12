@@ -1,44 +1,27 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
 import { supabase } from "@/services/supabase";
 
 export function useNoticiasRelacionadas(
   currentId: string | undefined,
   category: string | undefined,
-  limit: number = 3
+  limit: number = 3,
 ) {
-  const [relacionadas, setRelacionadas] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const { data, isPending } = useQuery({
+    queryKey: ["noticias-relacionadas", category, currentId, limit],
+    enabled: !!category,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("noticias")
+        .select("*")
+        .eq("categoria", category)
+        .neq("id", currentId || "")
+        .limit(limit);
 
-  useEffect(() => {
-    const obtenerRelacionadas = async () => {
-      if (!category) {
-        setIsLoading(false);
-        return;
-      }
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-      try {
-        setIsLoading(true);
-        const { data, error } = await supabase
-          .from("noticias")
-          .select("*")
-          .eq("categoria", category)
-          .neq("id", currentId || "")
-          .limit(limit);
-
-        if (error) {
-          console.error("Error obteniendo relacionadas:", error);
-        } else {
-          setRelacionadas(data ?? []);
-        }
-      } catch (err) {
-        console.error("Error obteniendo relacionadas:", err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    obtenerRelacionadas();
-  }, [currentId, category, limit]);
-
-  return { relacionadas, isLoading };
+  return { relacionadas: data ?? [], isLoading: isPending };
 }

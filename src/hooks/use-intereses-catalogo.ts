@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+
 import { supabase } from "@/services/supabase";
 
 export type InteresCatalogo = {
@@ -8,35 +9,22 @@ export type InteresCatalogo = {
 };
 
 export function useInteresesCatalogo() {
-  const [intereses, setIntereses] = useState<InteresCatalogo[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<any>(null);
+  const { data, isPending, isError, error } = useQuery<InteresCatalogo[]>({
+    queryKey: ["intereses"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("intereses")
+        .select("*")
+        .order("label", { ascending: true });
 
-  useEffect(() => {
-    const cargar = async () => {
-      try {
-        setIsLoading(true);
-        const { data, error } = await supabase
-          .from("intereses")
-          .select("*")
-          .order("label", { ascending: true });
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-        if (error) {
-          console.error("Error cargando catálogo de intereses:", error);
-          setError(error);
-        } else {
-          setIntereses(data ?? []);
-        }
-      } catch (err) {
-        console.error("Error cargando catálogo de intereses:", err);
-        setError(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    cargar();
-  }, []);
-
-  return { intereses, isLoading, error };
+  return {
+    intereses: data ?? [],
+    isLoading: isPending,
+    error: data === undefined && isError ? error : null,
+  };
 }

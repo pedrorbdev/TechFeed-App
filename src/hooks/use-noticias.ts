@@ -1,34 +1,20 @@
+import { useQuery } from "@tanstack/react-query";
+
 import { supabase } from "@/services/supabase";
-import { useEffect, useState } from "react";
 
 export function useNoticias() {
-  const [noticias, setNoticias] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<any>(null);
+  const { data, isPending, isError, error } = useQuery({
+    queryKey: ["noticias"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("noticias").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
-  useEffect(() => {
-    const obtenerNoticias = async () => {
-      try {
-        setIsLoading(true);
-        const { data, error } = await supabase.from("noticias").select("*");
-
-        if (error) {
-          //console.error("Error conectando a Supabase:", error);
-          setError(error);
-        } else {
-          //console.log("Datos recibidos:", data);
-          setNoticias(data ?? []);
-        }
-      } catch (err) {
-        //console.error("Error conectando a Supabase:", err);
-        setError(err);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    obtenerNoticias();
-  }, []);
-
-  return { noticias, isLoading, error };
+  return {
+    noticias: data ?? [],
+    isLoading: isPending,
+    error: data === undefined && isError ? error : null,
+  };
 }

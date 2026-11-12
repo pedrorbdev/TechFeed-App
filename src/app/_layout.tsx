@@ -1,3 +1,4 @@
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import * as SystemUI from 'expo-system-ui';
@@ -8,6 +9,7 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { Colors, NavigationTheme } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useNotificacionesNuevas } from '@/hooks/use-notificaciones-nuevas';
+import { asyncStoragePersister, queryClient } from '@/services/query-client';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -29,21 +31,33 @@ export default function RootLayout() {
   }, [theme.background]);
 
   return (
-    <ThemeProvider value={isDark ? NavigationTheme.dark : NavigationTheme.light}>
-      <AnimatedSplashOverlay />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: theme.background },
-          // `fade` vuelve translúcida la pantalla en Android y deja ver el
-          // contenedor nativo durante toda la animación. `slide_from_right`
-          // tapa en vez de mezclar, así que no expone ningún fondo.
-          animation: 'slide_from_right',
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="noticia/[id]" />
-      </Stack>
-    </ThemeProvider>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: asyncStoragePersister,
+        maxAge: 24 * 60 * 60 * 1000,
+        dehydrateOptions: {
+          shouldDehydrateQuery: (query) =>
+            query.state.status === 'success' && query.state.data != null,
+        },
+      }}
+    >
+      <ThemeProvider value={isDark ? NavigationTheme.dark : NavigationTheme.light}>
+        <AnimatedSplashOverlay />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.background },
+            // `fade` vuelve translúcida la pantalla en Android y deja ver el
+            // contenedor nativo durante toda la animación. `slide_from_right`
+            // tapa en vez de mezclar, así que no expone ningún fondo.
+            animation: 'slide_from_right',
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="noticia/[id]" />
+        </Stack>
+      </ThemeProvider>
+    </PersistQueryClientProvider>
   );
 }
