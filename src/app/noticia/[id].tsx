@@ -1,3 +1,4 @@
+import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -170,7 +171,6 @@ export default function NewsDetailScreen() {
           styles.content,
           {
             backgroundColor: theme.background,
-            paddingTop: insets.top + Spacing.three,
             paddingBottom: insets.bottom + BottomTabInset + Spacing.four,
           },
         ]}
@@ -178,163 +178,180 @@ export default function NewsDetailScreen() {
         onScroll={onScroll}
         scrollEventThrottle={16}
       >
-        <Pressable onPress={() => router.back()} style={styles.backLink}>
-          <Text style={[styles.backLinkText, { color: theme.textSecondary }]}>
+        <Pressable
+          onPress={() => router.back()}
+          style={[styles.backLinkOverlay, { top: insets.top + Spacing.two }]}
+        >
+          <Text
+            style={[
+              styles.backLinkTextOverlay,
+              { color: imageUri ? "#ffffff" : theme.textSecondary },
+              imageUri ? styles.backLinkTextShadow : null,
+            ]}
+          >
             ← Volver
           </Text>
         </Pressable>
 
         {imageUri ? (
-          <View style={styles.imageContainer}>
-            <Animated.View style={imageParallaxStyle}>
-              <NewsImage uri={imageUri} variant="detail" />
+          <View style={[styles.imageContainer, { height: insets.top + 280 }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, imageParallaxStyle]}>
+              <NewsImage uri={imageUri} variant="detail" style={styles.imageFill} />
             </Animated.View>
+            <LinearGradient
+              colors={["transparent", theme.background]}
+              style={StyleSheet.absoluteFill}
+            />
           </View>
-        ) : null}
+        ) : (
+          <View style={{ height: insets.top + Spacing.six }} />
+        )}
 
-        <View style={styles.header}>
-          <Text style={[styles.category, { color: theme.textSecondary }]}>
-            {categoryFinal}
-          </Text>
-          <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
-          <Text style={[styles.meta, { color: theme.textSecondary }]}>
-            {source} • {publishedDate.toLocaleDateString()}
-          </Text>
-        </View>
-
-        <View
-          style={[
-            styles.infoCard,
-            { backgroundColor: theme.backgroundElement },
-          ]}
-        >
-          <Text style={[styles.infoCardTitle, { color: theme.text }]}>
-            Información
-          </Text>
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-              Fuente
-            </Text>
-            <Text style={[styles.infoValue, { color: theme.text }]}>
-              {source}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-              Categoría
-            </Text>
-            <Text style={[styles.infoValue, { color: theme.text }]}>
+        <View style={styles.contentBody}>
+          <View style={styles.header}>
+            <Text style={[styles.category, { color: theme.textSecondary }]}>
               {categoryFinal}
             </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-              Publicado
-            </Text>
-            <Text style={[styles.infoValue, { color: theme.text }]}>
-              {fullDate}
+            <Text style={[styles.title, { color: theme.text }]}>{title}</Text>
+            <Text style={[styles.meta, { color: theme.textSecondary }]}>
+              {source} • {publishedDate.toLocaleDateString()}
             </Text>
           </View>
-          <View style={styles.infoRow}>
-            <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-              Tiempo de lectura
+
+          <View
+            style={[
+              styles.infoCard,
+              { backgroundColor: theme.backgroundElement },
+            ]}
+          >
+            <Text style={[styles.infoCardTitle, { color: theme.text }]}>
+              Información
             </Text>
-            <Text style={[styles.infoValue, { color: theme.text }]}>
-              {readingTime} min
-            </Text>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
+                Fuente
+              </Text>
+              <Text style={[styles.infoValue, { color: theme.text }]}>
+                {source}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
+                Categoría
+              </Text>
+              <Text style={[styles.infoValue, { color: theme.text }]}>
+                {categoryFinal}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
+                Publicado
+              </Text>
+              <Text style={[styles.infoValue, { color: theme.text }]}>
+                {fullDate}
+              </Text>
+            </View>
+            <View style={styles.infoRow}>
+              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
+                Tiempo de lectura
+              </Text>
+              <Text style={[styles.infoValue, { color: theme.text }]}>
+                {readingTime} min
+              </Text>
+            </View>
           </View>
+
+          <View style={styles.body}>
+            {summary ? (
+              <Text style={[styles.summary, { color: theme.textSecondary }]}>
+                {summary}
+              </Text>
+            ) : null}
+            {/*<Text style={[styles.additionalText, { color: theme.textSecondary }]}>
+              Esta noticia forma parte del feed de NerDeala. Para conocer todos los
+              detalles, actualizaciones y el contenido completo, puedes consultar la
+              fuente original utilizando el botón a continuación.
+            </Text>
+            <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
+              Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
+              y descubre más contenido relacionado con este tema directamente desde
+              NerDeala.
+            </Text>*/}
+          </View>
+
+          <Pressable
+            style={[styles.button, { backgroundColor: theme.text }]}
+            onPress={handleOpenOriginal}
+          >
+            <Text style={[styles.buttonText, { color: theme.background }]}>
+              Ver noticia original
+            </Text>
+          </Pressable>
+
+          {related.length > 0 && (
+            <View style={styles.relatedSection}>
+              <Text style={[styles.relatedTitle, { color: theme.text }]}>
+                Más sobre {categoryFinal}
+              </Text>
+              {related.map((relatedItem) => {
+                const relTitle =
+                  relatedItem.title ||
+                  relatedItem.titulo ||
+                  relatedItem.name ||
+                  relatedItem.nombre ||
+                  "Sin título";
+                const relSource =
+                  relatedItem.source ||
+                  relatedItem.fuente ||
+                  relatedItem.origin ||
+                  "Fuente desconocida";
+                const relDate =
+                  relatedItem.published_at ||
+                  relatedItem.publishedAt ||
+                  relatedItem.created_at;
+                const relId =
+                  relatedItem.id || relatedItem.uuid || relatedItem._id;
+
+                return (
+                  <Pressable
+                    key={relId || relTitle}
+                    onPress={() =>
+                      relId && router.push(`/noticia/${relId}` as any)
+                    }
+                    style={[
+                      styles.relatedCard,
+                      { backgroundColor: theme.backgroundElement },
+                    ]}
+                  >
+                    <NewsImage
+                      uri={getNewsImageUri(relatedItem)}
+                      variant="related"
+                    />
+                    <View style={styles.relatedContent}>
+                      <Text
+                        style={[styles.relatedCardTitle, { color: theme.text }]}
+                        numberOfLines={2}
+                      >
+                        {relTitle}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.relatedCardMeta,
+                          { color: theme.textSecondary },
+                        ]}
+                      >
+                        {relSource}
+                        {relDate
+                          ? ` • ${new Date(relDate).toLocaleDateString()}`
+                          : ""}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          )}
         </View>
-
-        <View style={styles.body}>
-          {summary ? (
-            <Text style={[styles.summary, { color: theme.textSecondary }]}>
-              {summary}
-            </Text>
-          ) : null}
-          {/*<Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-            Esta noticia forma parte del feed de NerDeala. Para conocer todos los
-            detalles, actualizaciones y el contenido completo, puedes consultar la
-            fuente original utilizando el botón a continuación.
-          </Text>
-          <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-            Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
-            y descubre más contenido relacionado con este tema directamente desde
-            NerDeala.
-          </Text>*/}
-        </View>
-
-        <Pressable
-          style={[styles.button, { backgroundColor: theme.text }]}
-          onPress={handleOpenOriginal}
-        >
-          <Text style={[styles.buttonText, { color: theme.background }]}>
-            Ver noticia original
-          </Text>
-        </Pressable>
-
-        {related.length > 0 && (
-          <View style={styles.relatedSection}>
-            <Text style={[styles.relatedTitle, { color: theme.text }]}>
-              Más sobre {categoryFinal}
-            </Text>
-            {related.map((relatedItem) => {
-              const relTitle =
-                relatedItem.title ||
-                relatedItem.titulo ||
-                relatedItem.name ||
-                relatedItem.nombre ||
-                "Sin título";
-              const relSource =
-                relatedItem.source ||
-                relatedItem.fuente ||
-                relatedItem.origin ||
-                "Fuente desconocida";
-              const relDate =
-                relatedItem.published_at ||
-                relatedItem.publishedAt ||
-                relatedItem.created_at;
-              const relId =
-                relatedItem.id || relatedItem.uuid || relatedItem._id;
-
-              return (
-                <Pressable
-                  key={relId || relTitle}
-                  onPress={() =>
-                    relId && router.push(`/noticia/${relId}` as any)
-                  }
-                  style={[
-                    styles.relatedCard,
-                    { backgroundColor: theme.backgroundElement },
-                  ]}
-                >
-                  <NewsImage
-                    uri={getNewsImageUri(relatedItem)}
-                    variant="related"
-                  />
-                  <View style={styles.relatedContent}>
-                    <Text
-                      style={[styles.relatedCardTitle, { color: theme.text }]}
-                      numberOfLines={2}
-                    >
-                      {relTitle}
-                    </Text>
-                    <Text
-                      style={[
-                        styles.relatedCardMeta,
-                        { color: theme.textSecondary },
-                      ]}
-                    >
-                      {relSource}
-                      {relDate
-                        ? ` • ${new Date(relDate).toLocaleDateString()}`
-                        : ""}
-                    </Text>
-                  </View>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
       </Animated.ScrollView>
     </View>
   );
@@ -349,6 +366,9 @@ const styles = StyleSheet.create({
   },
   content: {
     flexGrow: 1,
+    gap: Spacing.three,
+  },
+  contentBody: {
     paddingHorizontal: Spacing.three,
     gap: Spacing.three,
   },
@@ -377,16 +397,28 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "500",
   },
-  backLink: {
-    marginBottom: Spacing.one,
+  backLinkOverlay: {
+    position: "absolute",
+    left: Spacing.three,
+    zIndex: 10,
   },
-  backLinkText: {
+  backLinkTextOverlay: {
     fontSize: 14,
+    fontWeight: "600",
+  },
+  backLinkTextShadow: {
+    textShadowColor: "rgba(0, 0, 0, 0.6)",
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 6,
   },
   imageContainer: {
-    height: 250,
-    borderRadius: Spacing.three,
+    width: "100%",
     overflow: "hidden",
+  },
+  imageFill: {
+    width: "100%",
+    height: "100%",
+    borderRadius: 0,
   },
   header: {
     gap: Spacing.two,
