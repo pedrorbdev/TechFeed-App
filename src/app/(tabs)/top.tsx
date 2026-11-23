@@ -33,62 +33,66 @@ export default function TopScreen() {
       showsVerticalScrollIndicator={false}
     >
       <Text style={[styles.title, { color: theme.text }]}>Inicio</Text>
-      {/*<Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        Noticias desde Supabase: {noticias.length}
-      </Text>*/}
       {isLoading ? (
         <LoadingIndicator />
       ) : error !== null ? (
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
           No se pudieron cargar las noticias
         </Text>
-      ) : itemsToShow.map((item: any) => {
-        const title =
-          item.title || item.titulo || item.name || item.nombre || "Sin título";
-        const summary =
-          item.summary ||
-          item.resumen ||
-          item.description ||
-          item.descripcion ||
-          "";
-        const source =
-          item.source || item.fuente || item.origin || item.site || "";
-        const category = item.category || item.categoria || item.tag || "";
-        const publishedAt =
-          item.published_at || item.publishedAt || item.created_at;
-        const itemId = item.id || item.uuid || item._id;
+      ) : (
+        itemsToShow.map((item: any) => {
+          const title =
+            item.title ||
+            item.titulo ||
+            item.name ||
+            item.nombre ||
+            "Sin título";
+          const summary =
+            item.summary ||
+            item.resumen ||
+            item.description ||
+            item.descripcion ||
+            "";
+          const source =
+            item.source || item.fuente || item.origin || item.site || "";
+          const category = item.category || item.categoria || item.tag || "";
+          const publishedAt =
+            item.published_at || item.publishedAt || item.created_at;
+          const itemId = item.id || item.uuid || item._id;
 
-        return (
-          <Pressable
-            key={itemId?.toString?.() || title}
-            onPress={() => itemId && router.push(`/noticia/${itemId}` as any)}
-            style={[styles.card, { backgroundColor: theme.backgroundElement }]}
-          >
-            <NewsImage uri={getNewsImageUri(item)} variant="hero" />
-            <View style={styles.cardContent}>
-              {category ? (
-                <Text style={[styles.category, { color: theme.textSecondary }]}>
-                  {category}
+          return (
+            <Pressable
+              key={itemId?.toString?.() || title}
+              onPress={() => itemId && router.push(`/noticia/${itemId}` as any)}
+              style={[
+                styles.card,
+                { backgroundColor: theme.backgroundElement },
+              ]}
+            >
+              <NewsImage uri={getNewsImageUri(item)} variant="hero" />
+              <View style={styles.cardContent}>
+                {category ? (
+                  <Text
+                    style={[styles.category, { color: theme.textSecondary }]}
+                  >
+                    {category}
+                  </Text>
+                ) : null}
+                <Text style={[styles.cardTitle, { color: theme.text }]}>
+                  {title}
                 </Text>
-              ) : null}
-              <Text style={[styles.cardTitle, { color: theme.text }]}>
-                {title}
-              </Text>
-              {/*{summary ? (
-                <Text style={[styles.summary, { color: theme.textSecondary }]}>
-                  {summary}
+
+                <Text style={[styles.meta, { color: theme.textSecondary }]}>
+                  {source}
+                  {publishedAt
+                    ? ` - ${new Date(publishedAt).toLocaleDateString()}`
+                    : ""}
                 </Text>
-              ) : null}*/}
-              <Text style={[styles.meta, { color: theme.textSecondary }]}>
-                {source}
-                {publishedAt
-                  ? ` • ${new Date(publishedAt).toLocaleDateString()}`
-                  : ""}
-              </Text>
-            </View>
-          </Pressable>
-        );
-      })}
+              </View>
+            </Pressable>
+          );
+        })
+      )}
       {!isLoading && error === null && itemsToShow.length === 0 && (
         <Text style={[styles.empty, { color: theme.textSecondary }]}>
           No hay noticias

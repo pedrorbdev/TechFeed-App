@@ -195,12 +195,30 @@ export default function NewsDetailScreen() {
 
         {imageUri ? (
           <View style={[styles.imageContainer, { height: insets.top + 280 }]}>
-            <Animated.View style={[StyleSheet.absoluteFill, imageParallaxStyle]}>
-              <NewsImage uri={imageUri} variant="detail" style={styles.imageFill} />
+            <Animated.View
+              style={[StyleSheet.absoluteFill, imageParallaxStyle]}
+            >
+              <NewsImage
+                uri={imageUri}
+                variant="detail"
+                style={styles.imageFill}
+              />
             </Animated.View>
             <LinearGradient
               colors={["transparent", theme.background]}
               style={StyleSheet.absoluteFill}
+            />
+            <LinearGradient
+              colors={[
+                "rgba(0, 0, 0, 0.8)",
+                "rgba(0, 0, 0, 0.5)",
+                "transparent",
+              ]}
+              locations={[0, 0.65, 1]}
+              style={[
+                styles.statusBarScrim,
+                { height: insets.top + Spacing.four },
+              ]}
             />
           </View>
         ) : (
@@ -218,6 +236,13 @@ export default function NewsDetailScreen() {
             </Text>
           </View>
 
+          <View style={styles.body}>
+            {summary ? (
+              <Text style={[styles.summary, { color: theme.textSecondary }]}>
+                {summary}
+              </Text>
+            ) : null}
+          </View>
           <View
             style={[
               styles.infoCard,
@@ -260,25 +285,6 @@ export default function NewsDetailScreen() {
               </Text>
             </View>
           </View>
-
-          <View style={styles.body}>
-            {summary ? (
-              <Text style={[styles.summary, { color: theme.textSecondary }]}>
-                {summary}
-              </Text>
-            ) : null}
-            {/*<Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-              Esta noticia forma parte del feed de NerDeala. Para conocer todos los
-              detalles, actualizaciones y el contenido completo, puedes consultar la
-              fuente original utilizando el botón a continuación.
-            </Text>
-            <Text style={[styles.additionalText, { color: theme.textSecondary }]}>
-              Mantente al día con las últimas novedades en {String(categoryFinal).toLowerCase()}{" "}
-              y descubre más contenido relacionado con este tema directamente desde
-              NerDeala.
-            </Text>*/}
-          </View>
-
           <Pressable
             style={[styles.button, { backgroundColor: theme.text }]}
             onPress={handleOpenOriginal}
@@ -342,7 +348,7 @@ export default function NewsDetailScreen() {
                       >
                         {relSource}
                         {relDate
-                          ? ` • ${new Date(relDate).toLocaleDateString()}`
+                          ? ` - ${new Date(relDate).toLocaleDateString()}`
                           : ""}
                       </Text>
                     </View>
@@ -419,6 +425,12 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
     borderRadius: 0,
+  },
+  statusBarScrim: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
   },
   header: {
     gap: Spacing.two,
