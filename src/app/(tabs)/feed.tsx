@@ -10,8 +10,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { BottomTabInset, Spacing } from "@/constants/theme";
 import { LoadingIndicator } from "@/components/loading-indicator";
+import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
 import { marcarFeedVisto } from "@/services/avisos-noticias";
@@ -126,7 +126,9 @@ export default function FeedScreen() {
           ]}
           data={noticiasDelDia}
           keyExtractor={(item, index) =>
-            item?.id?.toString?.() || item?.uuid?.toString?.() || index.toString()
+            item?.id?.toString?.() ||
+            item?.uuid?.toString?.() ||
+            index.toString()
           }
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
@@ -180,7 +182,9 @@ export default function FeedScreen() {
 
             return (
               <Pressable
-                onPress={() => newsId && router.push(`/noticia/${newsId}` as any)}
+                onPress={() =>
+                  newsId && router.push(`/noticia/${newsId}` as any)
+                }
                 style={[
                   styles.item,
                   { backgroundColor: theme.backgroundElement },
@@ -190,7 +194,9 @@ export default function FeedScreen() {
                   {String(title)}
                 </Text>
                 {meta ? (
-                  <Text style={[styles.itemMeta, { color: theme.textSecondary }]}>
+                  <Text
+                    style={[styles.itemMeta, { color: theme.textSecondary }]}
+                  >
                     {meta}
                   </Text>
                 ) : null}
