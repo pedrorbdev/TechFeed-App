@@ -1,6 +1,13 @@
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedScrollHandler,
+  useAnimatedStyle,
+  useSharedValue,
+} from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LoadingIndicator } from "@/components/loading-indicator";
@@ -17,6 +24,35 @@ export default function NewsDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { noticia: item, isLoading, error } = useNoticia(id);
+
+  const scrollY = useSharedValue(0);
+
+  const onScroll = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
+  });
+
+  const imageParallaxStyle = useAnimatedStyle(() => ({
+    transform: [
+      {
+        translateY: interpolate(
+          scrollY.value,
+          [0, 300],
+          [0, 40],
+          Extrapolation.CLAMP,
+        ),
+      },
+      {
+        scale: interpolate(
+          scrollY.value,
+          [0, 300],
+          [1.25, 1.45],
+          Extrapolation.CLAMP,
+        ),
+      },
+    ],
+  }));
 
   const category = item?.category || item?.categoria;
   const newsId = item?.id || item?.uuid || item?._id;
@@ -124,9 +160,11 @@ export default function NewsDetailScreen() {
 
   const related = relacionadas;
 
+  const imageUri = getNewsImageUri(item);
+
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <ScrollView
+      <Animated.ScrollView
         style={[styles.scrollView, { backgroundColor: theme.background }]}
         contentContainerStyle={[
           styles.content,
@@ -137,6 +175,8 @@ export default function NewsDetailScreen() {
           },
         ]}
         showsVerticalScrollIndicator={false}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
       >
         <Pressable onPress={() => router.back()} style={styles.backLink}>
           <Text style={[styles.backLinkText, { color: theme.textSecondary }]}>
@@ -144,7 +184,13 @@ export default function NewsDetailScreen() {
           </Text>
         </Pressable>
 
-        <NewsImage uri={getNewsImageUri(item)} variant="detail" />
+        {imageUri ? (
+          <View style={styles.imageContainer}>
+            <Animated.View style={imageParallaxStyle}>
+              <NewsImage uri={imageUri} variant="detail" />
+            </Animated.View>
+          </View>
+        ) : null}
 
         <View style={styles.header}>
           <Text style={[styles.category, { color: theme.textSecondary }]}>
@@ -289,7 +335,7 @@ export default function NewsDetailScreen() {
             })}
           </View>
         )}
-      </ScrollView>
+      </Animated.ScrollView>
     </View>
   );
 }
@@ -336,6 +382,11 @@ const styles = StyleSheet.create({
   },
   backLinkText: {
     fontSize: 14,
+  },
+  imageContainer: {
+    height: 250,
+    borderRadius: Spacing.three,
+    overflow: "hidden",
   },
   header: {
     gap: Spacing.two,
