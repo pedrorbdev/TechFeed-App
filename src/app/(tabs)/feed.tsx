@@ -11,12 +11,32 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { LoadingIndicator } from "@/components/loading-indicator";
+import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
 import { useTheme } from "@/hooks/use-theme";
 import { marcarFeedVisto } from "@/services/avisos-noticias";
 import { construirChipsDias, filtrarNoticiasPorDia } from "@/utils/feed-days";
+import { getNewsImageUri } from "@/utils/news-image";
 import { EPOCH } from "@/utils/notificaciones";
+
+function esCategoriaConImagen(item: any): boolean {
+  const valores: unknown[] = [];
+
+  for (const valor of [item.category, item.categoria, item.tag, item.tags]) {
+    if (Array.isArray(valor)) {
+      valores.push(...valor);
+    } else {
+      valores.push(valor);
+    }
+  }
+
+  return valores.some(
+    (valor) =>
+      typeof valor === "string" &&
+      (/^programaci[oó]n$/i.test(valor.trim()) || /^ia$/i.test(valor.trim())),
+  );
+}
 
 export default function FeedScreen() {
   const theme = useTheme();
@@ -29,6 +49,20 @@ export default function FeedScreen() {
     () => filtrarNoticiasPorDia(noticias, diaSeleccionado),
     [noticias, diaSeleccionado],
   );
+  const { noticiasConImagen, noticiasSinImagen } = useMemo(() => {
+    const conImagen: any[] = [];
+    const sinImagen: any[] = [];
+
+    noticiasDelDia.forEach((item: any) => {
+      if (esCategoriaConImagen(item) && getNewsImageUri(item)) {
+        conImagen.push(item);
+      } else {
+        sinImagen.push(item);
+      }
+    });
+
+    return { noticiasConImagen: conImagen, noticiasSinImagen: sinImagen };
+  }, [noticiasDelDia]);
 
   useEffect(() => {
     console.log("NOTICIAS EN FEED:", JSON.stringify(noticias, null, 2));
@@ -62,6 +96,59 @@ export default function FeedScreen() {
     marcadoRef.current = true;
     marcarFeedVisto(maxCreatedAt).catch(() => {});
   }, [isLoading, error, noticias]);
+
+  const renderHorizontalItem = ({ item }: { item: any }) => {
+    const title =
+      item.title ||
+      item.titulo ||
+      item.name ||
+      item.nombre ||
+      item.headline ||
+      item.headline_es ||
+      item.titular ||
+      (item.id ? `Noticia ${item.id}` : "Sin título");
+    const source = item.source || item.fuente || item.origin || item.site || "";
+    const category = item.category || item.categoria || item.tag || "";
+    const newsId = item.id || item.uuid || item._id;
+    const imageUri = getNewsImageUri(item);
+
+    return (
+      <Pressable
+        onPress={() => newsId && router.push(`/noticia/${newsId}` as any)}
+        style={[styles.carouselCard, { backgroundColor: theme.backgroundElement }]}
+      >
+        <NewsImage
+          uri={imageUri}
+          variant="hero"
+          style={styles.carouselImage}
+          overlayColor={theme.background}
+        />
+        <View style={styles.carouselContent}>
+          {category ? (
+            <Text
+              style={[styles.carouselCategory, { color: theme.textSecondary }]}
+            >
+              {String(category)}
+            </Text>
+          ) : null}
+          <Text
+            style={[styles.carouselTitle, { color: theme.text }]}
+            numberOfLines={2}
+          >
+            {String(title)}
+          </Text>
+          {source ? (
+            <Text
+              style={[styles.carouselMeta, { color: theme.textSecondary }]}
+              numberOfLines={1}
+            >
+              {String(source)}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
+    );
+  };
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -124,7 +211,25 @@ export default function FeedScreen() {
               paddingBottom: insets.bottom + BottomTabInset + Spacing.three,
             },
           ]}
-          data={noticiasDelDia}
+          ListHeaderComponent={
+            noticiasConImagen.length > 0 ? (
+              <FlatList
+                horizontal
+                data={noticiasConImagen}
+                keyExtractor={(item, index) =>
+                  item?.id?.toString?.() ||
+                  item?.uuid?.toString?.() ||
+                  index.toString()
+                }
+                renderItem={renderHorizontalItem}
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.carouselRow}
+                snapToInterval={CAROUSEL_WIDTH + Spacing.two}
+                decelerationRate="fast"
+              />
+            ) : undefined
+          }
+          data={noticiasSinImagen}
           keyExtractor={(item, index) =>
             item?.id?.toString?.() ||
             item?.uuid?.toString?.() ||
@@ -132,13 +237,15 @@ export default function FeedScreen() {
           }
           showsVerticalScrollIndicator={false}
           ListEmptyComponent={
-            <View style={styles.emptyState}>
-              <Text style={[styles.empty, { color: theme.textSecondary }]}>
-                {error
-                  ? "No se pudieron cargar las noticias"
-                  : "Sin noticias para este día"}
-              </Text>
-            </View>
+            noticiasDelDia.length === 0 ? (
+              <View style={styles.emptyState}>
+                <Text style={[styles.empty, { color: theme.textSecondary }]}>
+                  {error
+                    ? "No se pudieron cargar las noticias"
+                    : "Sin noticias para este día"}
+                </Text>
+              </View>
+            ) : undefined
           }
           renderItem={({ item, index }) => {
             if (!item || typeof item !== "object") {
@@ -209,6 +316,8 @@ export default function FeedScreen() {
   );
 }
 
+const CAROUSEL_WIDTH = 260;
+
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
@@ -252,6 +361,39 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   itemMeta: {
+    fontSize: 12,
+  },
+  carouselRow: {
+    gap: Spacing.two,
+    paddingVertical: Spacing.two,
+  },
+  carouselCard: {
+    width: CAROUSEL_WIDTH,
+    height: 180,
+    borderRadius: Spacing.three,
+    overflow: "hidden",
+  },
+  carouselImage: {
+    width: "100%",
+    height: "100%",
+  },
+  carouselContent: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: Spacing.three,
+    gap: Spacing.one,
+  },
+  carouselCategory: {
+    fontSize: 12,
+    textTransform: "uppercase",
+  },
+  carouselTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  carouselMeta: {
     fontSize: 12,
   },
   emptyState: {

@@ -243,48 +243,6 @@ export default function NewsDetailScreen() {
               </Text>
             ) : null}
           </View>
-          <View
-            style={[
-              styles.infoCard,
-              { backgroundColor: theme.backgroundElement },
-            ]}
-          >
-            <Text style={[styles.infoCardTitle, { color: theme.text }]}>
-              Información
-            </Text>
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Fuente
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {source}
-              </Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Categoría
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {categoryFinal}
-              </Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Publicado
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {fullDate}
-              </Text>
-            </View>
-            <View style={styles.infoRow}>
-              <Text style={[styles.infoLabel, { color: theme.textSecondary }]}>
-                Tiempo de lectura
-              </Text>
-              <Text style={[styles.infoValue, { color: theme.text }]}>
-                {readingTime} min
-              </Text>
-            </View>
-          </View>
           <Pressable
             style={[styles.button, { backgroundColor: theme.text }]}
             onPress={handleOpenOriginal}
