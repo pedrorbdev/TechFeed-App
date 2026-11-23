@@ -59,6 +59,7 @@ export default function TopScreen() {
           const publishedAt =
             item.published_at || item.publishedAt || item.created_at;
           const itemId = item.id || item.uuid || item._id;
+          const imageUri = getNewsImageUri(item);
 
           return (
             <Pressable
@@ -66,11 +67,22 @@ export default function TopScreen() {
               onPress={() => itemId && router.push(`/noticia/${itemId}` as any)}
               style={[
                 styles.card,
+                imageUri ? styles.cardWithImage : null,
                 { backgroundColor: theme.backgroundElement },
               ]}
             >
-              <NewsImage uri={getNewsImageUri(item)} variant="hero" />
-              <View style={styles.cardContent}>
+              <NewsImage
+                uri={imageUri}
+                variant="hero"
+                style={imageUri ? styles.cardImage : undefined}
+                overlayColor={imageUri ? theme.background : undefined}
+              />
+              <View
+                style={[
+                  styles.cardContent,
+                  imageUri ? styles.cardContentOverlay : null,
+                ]}
+              >
                 {category ? (
                   <Text
                     style={[styles.category, { color: theme.textSecondary }]}
@@ -122,9 +134,22 @@ const styles = StyleSheet.create({
     borderRadius: Spacing.three,
     overflow: "hidden",
   },
+  cardWithImage: {
+    height: 240,
+  },
+  cardImage: {
+    width: "100%",
+    height: "100%",
+  },
   cardContent: {
     padding: Spacing.three,
     gap: Spacing.two,
+  },
+  cardContentOverlay: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
   },
   category: {
     textTransform: "uppercase",
