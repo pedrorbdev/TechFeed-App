@@ -155,7 +155,7 @@ export default function NewsDetailScreen() {
         await WebBrowser.openBrowserAsync(originalUrl);
       }
     } catch (error) {
-      // Fallback could be implemented here if needed
+      // implementación del fallback
     }
   };
 
