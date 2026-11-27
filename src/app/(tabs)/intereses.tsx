@@ -4,8 +4,15 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LoadingIndicator } from "@/components/loading-indicator";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useInteresesCatalogo } from "@/hooks/use-intereses-catalogo";
+import { usePreferenciaIdioma } from "@/hooks/use-preferencia-idioma";
 import { usePreferenciasIntereses } from "@/hooks/use-preferencias-intereses";
 import { useTheme } from "@/hooks/use-theme";
+import type { IdiomaContenido } from "@/types/idioma-contenido";
+
+const OPCIONES_IDIOMA: { value: IdiomaContenido; label: string }[] = [
+  { value: "es", label: "Español" },
+  { value: "en", label: "English" },
+];
 
 export default function InteresesScreen() {
   const theme = useTheme();
@@ -22,9 +29,24 @@ export default function InteresesScreen() {
     saving,
     error: preferenciasError,
   } = usePreferenciasIntereses();
+  const {
+    idioma,
+    isLoading: isLoadingIdioma,
+    saving: savingIdioma,
+    setIdioma,
+    error: idiomaError,
+  } = usePreferenciaIdioma();
 
-  const isLoading = isLoadingCatalogo || isLoadingPrefs;
+  const isLoading = isLoadingCatalogo || isLoadingPrefs || isLoadingIdioma;
   const hasError = catalogoError !== null || preferenciasError !== null;
+  const estaGuardando = saving || savingIdioma;
+  const mensajeIdiomaError =
+    idiomaError instanceof Error
+      ? idiomaError.message
+      : idiomaError
+        ? String(idiomaError)
+        : "";
+  const faltaColumnaIdioma = /idioma_contenido/i.test(mensajeIdiomaError);
 
   return (
     <ScrollView
@@ -41,7 +63,7 @@ export default function InteresesScreen() {
     >
       <Text style={[styles.title, { color: theme.text }]}>Intereses</Text>
       <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-        {saving ? " Guardando..." : ""}
+        {estaGuardando ? " Guardando..." : ""}
       </Text>
       {hasError ? (
         <Text style={{ color: theme.textSecondary }}>
@@ -50,36 +72,88 @@ export default function InteresesScreen() {
       ) : isLoading && intereses.length === 0 ? (
         <LoadingIndicator />
       ) : (
-        <View style={styles.chips}>
-          {intereses.map((interest) => {
-            const isSelected = selected.includes(interest.id);
-            return (
-              <Pressable
-                key={interest.id}
-                onPress={() => toggle(interest.id)}
-                disabled={saving}
-                style={[
-                  styles.chip,
-                  {
-                    backgroundColor: theme.backgroundElement,
-                    borderColor: theme.backgroundSelected,
-                  },
-                  isSelected && { backgroundColor: theme.backgroundSelected },
-                  saving && { opacity: 0.6 },
-                ]}
-              >
-                <Text
+        <>
+          <View style={styles.chips}>
+            {intereses.map((interest) => {
+              const isSelected = selected.includes(interest.id);
+              return (
+                <Pressable
+                  key={interest.id}
+                  onPress={() => toggle(interest.id)}
+                  disabled={saving}
                   style={[
-                    styles.chipText,
-                    { color: isSelected ? theme.text : theme.textSecondary },
+                    styles.chip,
+                    {
+                      backgroundColor: theme.backgroundElement,
+                      borderColor: theme.backgroundSelected,
+                    },
+                    isSelected && { backgroundColor: theme.backgroundSelected },
+                    saving && { opacity: 0.6 },
                   ]}
                 >
-                  {interest.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <Text
+                    style={[
+                      styles.chipText,
+                      { color: isSelected ? theme.text : theme.textSecondary },
+                    ]}
+                  >
+                    {interest.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              Idioma de contenido
+            </Text>
+
+            <View style={styles.chips}>
+              {OPCIONES_IDIOMA.map((opcion) => {
+                const isSelected = idioma === opcion.value;
+                return (
+                  <Pressable
+                    key={opcion.value}
+                    onPress={() => setIdioma(opcion.value)}
+                    disabled={savingIdioma}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    style={[
+                      styles.chip,
+                      {
+                        backgroundColor: theme.backgroundElement,
+                        borderColor: theme.backgroundSelected,
+                      },
+                      isSelected && {
+                        backgroundColor: theme.backgroundSelected,
+                      },
+                      savingIdioma && { opacity: 0.6 },
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        {
+                          color: isSelected ? theme.text : theme.textSecondary,
+                        },
+                      ]}
+                    >
+                      {opcion.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            {idiomaError ? (
+              <Text style={[styles.errorText, { color: theme.textSecondary }]}>
+                {faltaColumnaIdioma
+                  ? "Falta aplicar la migración de idioma_contenido en Supabase."
+                  : `No se pudo guardar/cargar el idioma: ${mensajeIdiomaError || "error desconocido"}`}
+              </Text>
+            ) : null}
+          </View>
+        </>
       )}
     </ScrollView>
   );
@@ -115,5 +189,19 @@ const styles = StyleSheet.create({
   chipText: {
     fontSize: 14,
     fontWeight: "500",
+  },
+  section: {
+    gap: Spacing.two,
+    marginTop: Spacing.two,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  sectionSubtitle: {
+    fontSize: 14,
+  },
+  errorText: {
+    fontSize: 13,
   },
 });

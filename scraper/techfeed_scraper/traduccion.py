@@ -174,8 +174,28 @@ def proteger(texto: str, proteger_codigo: bool = False) -> tuple[str, dict[str, 
     return texto_protegido, mapa
 
 
+# Acepta tokens manglados por Argos, p. ej. [[2]], [[ T2 ]], [C3].
+_PATRON_TOKEN_MANGLEADO = re.compile(r"\[+\s*[TCtc]?\s*(\d+)\s*\]+")
+
+
+def _numero_token(token: str) -> str | None:
+    match = re.search(r"(\d+)", token)
+    return match.group(1) if match else None
+
+
+def tiene_tokens_rotos(texto: str | None) -> bool:
+    """Detecta tokens de protección rotos o sin restaurar en texto traducido."""
+    if not isinstance(texto, str) or not texto:
+        return False
+    return bool(_PATRON_TOKEN_MANGLEADO.search(texto))
+
+
 def restaurar(texto: str, mapa: dict[str, str]) -> str:
-    """Restaura tokens en la salida traducida. No rompe si falta alguno."""
+    """Restaura tokens en la salida traducida.
+
+    Primero intenta match exacto. Si Argos mangló tokens (p. ej. [[T2]] -> [[2]]),
+    recupera por número. Los tokens no recuperables se dejan tal cual y se loguean.
+    """
     resultado = texto
     faltantes: list[tuple[str, str]] = []
     for token, original in mapa.items():
@@ -184,13 +204,59 @@ def restaurar(texto: str, mapa: dict[str, str]) -> str:
         else:
             faltantes.append((token, original))
 
-    if faltantes:
+    if not faltantes:
+        return resultado
+
+    por_numero: dict[str, str] = {}
+    for token, original in mapa.items():
+        numero = _numero_token(token)
+        if numero is not None and numero not in por_numero:
+            por_numero[numero] = original
+
+    recuperados: list[str] = []
+    irrecuperables: list[str] = []
+
+    def reemplazo_fuzzy(match: re.Match[str]) -> str:
+        numero = match.group(1)
+        original = por_numero.get(numero)
+        if original is None:
+            return match.group(0)
+        recuperados.append(f"{match.group(0)}->{numero}")
+        return original
+
+    resultado = _PATRON_TOKEN_MANGLEADO.sub(reemplazo_fuzzy, resultado)
+
+    # Verificar si aún quedan tokens manglados que correspondan a faltantes.
+    tokens_restantes = {
+        match.group(0) for match in _PATRON_TOKEN_MANGLEADO.finditer(resultado)
+    }
+    numeros_faltantes = {
+        numero
+        for token, _ in faltantes
+        for numero in [_numero_token(token)]
+        if numero is not None
+    }
+    for token_restante in tokens_restantes:
+        numero = _numero_token(token_restante)
+        if numero in numeros_faltantes:
+            irrecuperables.append(token_restante)
+
+    if recuperados:
         logger.warning(
-            "Tokens no encontrados tras traducir: %s",
-            ", ".join(token for token, _ in faltantes),
+            "Tokens manglados recuperados por número: %s",
+            ", ".join(recuperados),
         )
-        # Intento best-effort por posición: insertar al final no es útil;
-        # conservar salida tal cual (sin romper) según el contrato.
+
+    faltantes_no_recuperados = [
+        token for token, _ in faltantes if _numero_token(token) is None
+    ]
+    faltantes_no_recuperados.extend(irrecuperables)
+    if faltantes_no_recuperados:
+        logger.warning(
+            "Tokens no recuperados tras traducir: %s",
+            ", ".join(dict.fromkeys(faltantes_no_recuperados)),
+        )
+
     return resultado
 
 
