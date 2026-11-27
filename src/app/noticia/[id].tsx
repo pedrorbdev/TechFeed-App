@@ -118,9 +118,24 @@ export default function NewsDetailScreen() {
   }
 
   const title =
-    item.title || item.titulo || item.name || item.nombre || "Sin título";
-  const contenido = typeof item.contenido === "string" ? item.contenido : "";
-  const resumen = typeof item.resumen === "string" ? item.resumen : "";
+    item.title ||
+    item.titulo_es ||
+    item.titulo ||
+    item.name ||
+    item.nombre ||
+    "Sin título";
+  const contenido =
+    typeof item.contenido_es === "string" && item.contenido_es.trim()
+      ? item.contenido_es
+      : typeof item.contenido === "string"
+        ? item.contenido
+        : "";
+  const resumen =
+    typeof item.resumen_es === "string" && item.resumen_es.trim()
+      ? item.resumen_es
+      : typeof item.resumen === "string"
+        ? item.resumen
+        : "";
   const summary = contenido.trim() ? contenido : resumen.trim() ? resumen : "";
   const source =
     item.source ||
@@ -260,6 +275,7 @@ export default function NewsDetailScreen() {
               {related.map((relatedItem) => {
                 const relTitle =
                   relatedItem.title ||
+                  relatedItem.titulo_es ||
                   relatedItem.titulo ||
                   relatedItem.name ||
                   relatedItem.nombre ||

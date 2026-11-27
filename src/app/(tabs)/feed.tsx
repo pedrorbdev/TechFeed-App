@@ -100,6 +100,7 @@ export default function FeedScreen() {
   const renderHorizontalItem = ({ item }: { item: any }) => {
     const title =
       item.title ||
+      item.titulo_es ||
       item.titulo ||
       item.name ||
       item.nombre ||
@@ -266,6 +267,7 @@ export default function FeedScreen() {
 
             const title =
               item.title ||
+              item.titulo_es ||
               item.titulo ||
               item.name ||
               item.nombre ||

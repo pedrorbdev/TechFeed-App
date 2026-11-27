@@ -13,14 +13,14 @@ from techfeed_scraper.limite import (
     esta_configurado,
     obtener_cupo,
 )
+from techfeed_scraper.traduccion import traducir
 
 load_dotenv()
 
 logger = logging.getLogger(__name__)
 
-# Columnas reales de la tabla 
-#oticias en Supabase.
-# Un campo nuevo en el spider se ignora hasta que se agregue aqu (y a la tabla).
+# Columnas reales de la tabla noticias en Supabase.
+# Un campo nuevo en el spider se ignora hasta que se agregue aquí (y a la tabla).
 COLUMNAS_NOTICIAS = [
     "titulo",
     "url",
@@ -30,6 +30,9 @@ COLUMNAS_NOTICIAS = [
     "fuente",
     "categoria",
     "score",
+    "titulo_es",
+    "resumen_es",
+    "contenido_es",
 ]
 
 
@@ -97,6 +100,23 @@ class SupabasePipeline:
                 "Cupo diario agotado (%s); se omite: %s", cupo.resumen(), url
             )
             return item
+
+        for campo, destino, proteger_codigo in (
+            ("titulo", "titulo_es", False),
+            ("resumen", "resumen_es", False),
+            ("contenido", "contenido_es", True),
+        ):
+            valor = datos.get(campo)
+            if not isinstance(valor, str) or not valor.strip():
+                datos[destino] = ""
+                continue
+            try:
+                datos[destino] = traducir(valor, proteger_codigo=proteger_codigo)
+            except Exception:
+                spider.logger.exception(
+                    "Fallo al traducir %s para %s; se deja vacío", campo, url
+                )
+                datos[destino] = ""
 
         try:
             (
