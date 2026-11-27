@@ -14,10 +14,12 @@ import { LoadingIndicator } from "@/components/loading-indicator";
 import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticias } from "@/hooks/use-noticias";
+import { usePreferenciaIdioma } from "@/hooks/use-preferencia-idioma";
 import { useTheme } from "@/hooks/use-theme";
 import { marcarFeedVisto } from "@/services/avisos-noticias";
 import { construirChipsDias, filtrarNoticiasPorDia } from "@/utils/feed-days";
 import { getNewsImageUri } from "@/utils/news-image";
+import { getTituloNoticia } from "@/utils/noticias-idioma";
 import { EPOCH } from "@/utils/notificaciones";
 
 function esCategoriaConImagen(item: any): boolean {
@@ -42,6 +44,7 @@ export default function FeedScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { noticias, isLoading, error } = useNoticias();
+  const { idioma } = usePreferenciaIdioma();
   const marcadoRef = useRef(false);
   const chips = useMemo(() => construirChipsDias(), []);
   const [diaSeleccionado, setDiaSeleccionado] = useState(chips[0].key);
@@ -98,16 +101,7 @@ export default function FeedScreen() {
   }, [isLoading, error, noticias]);
 
   const renderHorizontalItem = ({ item }: { item: any }) => {
-    const title =
-      item.title ||
-      item.titulo_es ||
-      item.titulo ||
-      item.name ||
-      item.nombre ||
-      item.headline ||
-      item.headline_es ||
-      item.titular ||
-      (item.id ? `Noticia ${item.id}` : "Sin título");
+    const title = getTituloNoticia(item, idioma);
     const source = item.source || item.fuente || item.origin || item.site || "";
     const category = item.category || item.categoria || item.tag || "";
     const newsId = item.id || item.uuid || item._id;
@@ -265,16 +259,7 @@ export default function FeedScreen() {
               );
             }
 
-            const title =
-              item.title ||
-              item.titulo_es ||
-              item.titulo ||
-              item.name ||
-              item.nombre ||
-              item.headline ||
-              item.headline_es ||
-              item.titular ||
-              (item.id ? `Noticia ${item.id}` : `Sin título ${index + 1}`);
+            const title = getTituloNoticia(item, idioma);
 
             const source =
               item.source || item.fuente || item.origin || item.site || null;

@@ -16,8 +16,13 @@ import { NewsImage } from "@/components/news-image";
 import { BottomTabInset, Spacing } from "@/constants/theme";
 import { useNoticia } from "@/hooks/use-noticia";
 import { useNoticiasRelacionadas } from "@/hooks/use-noticias-relacionadas";
+import { usePreferenciaIdioma } from "@/hooks/use-preferencia-idioma";
 import { useTheme } from "@/hooks/use-theme";
 import { getNewsImageUri } from "@/utils/news-image";
+import {
+  getContenidoNoticia,
+  getTituloNoticia,
+} from "@/utils/noticias-idioma";
 
 export default function NewsDetailScreen() {
   const theme = useTheme();
@@ -25,6 +30,7 @@ export default function NewsDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
 
   const { noticia: item, isLoading, error } = useNoticia(id);
+  const { idioma } = usePreferenciaIdioma();
 
   const scrollY = useSharedValue(0);
 
@@ -117,26 +123,8 @@ export default function NewsDetailScreen() {
     );
   }
 
-  const title =
-    item.title ||
-    item.titulo_es ||
-    item.titulo ||
-    item.name ||
-    item.nombre ||
-    "Sin título";
-  const contenido =
-    typeof item.contenido_es === "string" && item.contenido_es.trim()
-      ? item.contenido_es
-      : typeof item.contenido === "string"
-        ? item.contenido
-        : "";
-  const resumen =
-    typeof item.resumen_es === "string" && item.resumen_es.trim()
-      ? item.resumen_es
-      : typeof item.resumen === "string"
-        ? item.resumen
-        : "";
-  const summary = contenido.trim() ? contenido : resumen.trim() ? resumen : "";
+  const title = getTituloNoticia(item, idioma);
+  const summary = getContenidoNoticia(item, idioma);
   const source =
     item.source ||
     item.fuente ||
@@ -273,13 +261,7 @@ export default function NewsDetailScreen() {
                 Más sobre {categoryFinal}
               </Text>
               {related.map((relatedItem) => {
-                const relTitle =
-                  relatedItem.title ||
-                  relatedItem.titulo_es ||
-                  relatedItem.titulo ||
-                  relatedItem.name ||
-                  relatedItem.nombre ||
-                  "Sin título";
+                const relTitle = getTituloNoticia(relatedItem, idioma);
                 const relSource =
                   relatedItem.source ||
                   relatedItem.fuente ||

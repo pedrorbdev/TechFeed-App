@@ -1,14 +1,17 @@
 // src/services/avisos-noticias.ts
+import { Platform } from "react-native";
+
 import { supabase } from "@/services/supabase";
 import {
   cargarEstado,
+  descartarNotificacionActiva,
   guardarEstado,
   mostrarNotificacion,
-  descartarNotificacionActiva,
   tienePermisoCacheado,
 } from "@/services/notificaciones";
-import { esActiva, construirMensaje, EPOCH } from "@/utils/notificaciones";
-import { Platform } from "react-native";
+import { obtenerIdiomaContenidoLocal } from "@/services/preferencia-idioma";
+import { getTituloNoticia } from "@/utils/noticias-idioma";
+import { construirMensaje, EPOCH, esActiva } from "@/utils/notificaciones";
 
 function log(...args: any[]) {
   if (__DEV__) console.log("[avisos]", ...args);
@@ -88,13 +91,13 @@ export async function revisarNoticiasNuevas(enFeed: boolean): Promise<void> {
         log("sin nuevas noticias");
         return;
       }
+      const idioma = await obtenerIdiomaContenidoLocal();
       const titulos = data
-        .map((f: any) => {
-          const es = f.titulo_es;
-          if (typeof es === "string" && es.trim()) return es;
-          return f.titulo;
-        })
-        .filter((t: any) => typeof t === "string");
+        .map((f: any) => getTituloNoticia(f, idioma))
+        .filter(
+          (t: string) =>
+            typeof t === "string" && t.trim() !== "" && t !== "Sin título",
+        );
       const mensaje = construirMensaje(total, titulos);
       await mostrarNotificacion(mensaje);
       estado = { ...estado, activa: { enviada_at: new Date().toISOString() } };

@@ -112,7 +112,7 @@ TERMINOS_PRESERVAR = [
 
 - Términos: `[[T0]]`, `[[T1]]`, … con un mapa `token -> texto original`.
 - Bloques de código: `[[C0]]`, `[[C1]]`, … con su propio mapa.
-- El flujo es `proteger(texto)` → traducir → `restaurar(texto)`. Si un token no se encuentra en la salida (Argos lo reordenó), se intenta restaurar por posición; si no se puede, se conserva la salida tal cual y no se rompe.
+- El flujo es `proteger(texto)` → traducir → `restaurar(texto)`. Si Argos mangla un token (p. ej. `[[T2]]` → `[[2]]`), `restaurar()` intenta recuperarlo por número. Si no se puede recuperar, conserva la salida tal cual, registra warning y no rompe.
 
 ### Heurística de bloques de código
 
@@ -156,7 +156,8 @@ El título y el resumen no pasan por esta heurística: solo se les aplica el glo
    - Lee `SUPABASE_URL` y `SUPABASE_KEY` como `run_preferencias.py`.
    - Consulta `noticias` donde `titulo_es is null or titulo_es = ''`, en lotes (por ejemplo `limit 20` por pasada).
    - Para cada fila, traduce los tres campos con `traduccion.traducir` y hace `update` de las columnas `*_es`.
-   - Es idempotente: si se interrumpe y se relanza, solo retoma las filas aún sin `titulo_es`.
+   - Soporta `--reparar-tokens` para reprocesar filas ya traducidas cuyos `*_es` contienen tokens rotos (p. ej. `[[2]]`), re-traduciéndolas desde los campos originales.
+   - Es idempotente: si se interrumpe y se relanza, solo retoma pendientes/reparables.
    - No respeta el cupo diario (`limite`): el histórico ya está guardado y no compite con las noticias nuevas.
      Verificar con `python traducir_historico.py` en local contra la base real y una consulta de conteo de filas traducidas.
 
@@ -198,12 +199,14 @@ Glosario y código:
 - [ ] Los términos de `TERMINOS_PRESERVAR` no se traducen (ej. "framework" queda "framework").
 - [ ] "machine learning" se protege como una sola unidad, no como "machine" + "learning".
 - [ ] Los párrafos de código de `contenido` quedan sin traducir (verbatim) en `contenido_es`.
+- [ ] Si Argos mangla un token (p. ej. `[[T2]]` → `[[2]]`), `restaurar()` lo recupera por número y no deja `[[...]]` en la salida.
 - [ ] El título y el resumen no pasan por la heurística de código, solo por el glosario.
 
 Histórico:
 
 - [ ] `scraper/traducir_historico.py` traduce las filas con `titulo_es` vacío y las deja con `titulo_es` relleno.
-- [ ] El script es idempotente: relanzarlo no retraduce filas ya traducidas.
+- [ ] `scraper/traducir_historico.py --reparar-tokens` reprocesa filas ya traducidas con tokens rotos y las deja sin `[[...]]`.
+- [ ] El script es idempotente: relanzarlo no retraduce/repara filas ya correctas.
 - [ ] El script no respeta el cupo diario ni altera `created_at`, `published_at` ni las columnas originales.
 
 Workflow:
