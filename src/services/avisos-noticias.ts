@@ -74,7 +74,7 @@ export async function revisarNoticiasNuevas(enFeed: boolean): Promise<void> {
     try {
       const { data, error, count } = await supabase
         .from("noticias")
-        .select("titulo, created_at", { count: "exact" })
+        .select("titulo, titulo_es, created_at", { count: "exact" })
         .not("created_at", "is", null)
         .gt("created_at", estado.vistas_hasta)
         .order("created_at", { ascending: false })
@@ -88,7 +88,13 @@ export async function revisarNoticiasNuevas(enFeed: boolean): Promise<void> {
         log("sin nuevas noticias");
         return;
       }
-      const titulos = data.map((f: any) => f.titulo).filter((t: any) => typeof t === "string");
+      const titulos = data
+        .map((f: any) => {
+          const es = f.titulo_es;
+          if (typeof es === "string" && es.trim()) return es;
+          return f.titulo;
+        })
+        .filter((t: any) => typeof t === "string");
       const mensaje = construirMensaje(total, titulos);
       await mostrarNotificacion(mensaje);
       estado = { ...estado, activa: { enviada_at: new Date().toISOString() } };

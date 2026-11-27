@@ -31,9 +31,15 @@ jobs:
           cache-dependency-path: scraper/requirements.txt
       - run: python -m pip install --upgrade pip
       - run: python -m pip install -r requirements.txt
+      - name: Cache modelo Argos Translate
+        uses: actions/cache@v4
+        with:
+          path: scraper/.argos-cache
+          key: ${{ runner.os }}-argos-en-es-argostranslate-1.11.0
       - run: python -u run_preferencias.py
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           LIMITE_NOTICIAS_DIARIO: "40"
           LIMITE_NOTICIAS_POR_CORRIDA: "20"
+          ARGOS_PACKAGE_DIR: ${{ github.workspace }}/scraper/.argos-cache

@@ -8,6 +8,9 @@ export type NewsItem = {
   publishedAt: string; // ISO date
   isFeatured?: boolean;
   image_url?: string | null;
+  titulo_es?: string | null;
+  resumen_es?: string | null;
+  contenido_es?: string | null;
 };
 
 export type FeedGroup = {
