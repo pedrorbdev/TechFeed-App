@@ -22,6 +22,8 @@ from techfeed_scraper.spiders.devto_spider import DevToSpider
 from techfeed_scraper.spiders.github_spider import GithubBlogSpider
 from techfeed_scraper.spiders.infoq_spider import InfoqArquitecturaSpider
 
+import utils.transport
+import utils.session
 load_dotenv()
 
 logger = logging.getLogger(__name__)
